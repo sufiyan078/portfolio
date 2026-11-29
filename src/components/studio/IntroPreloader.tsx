@@ -53,26 +53,37 @@ export function IntroPreloader() {
       if (disposed) return;
       setReady(true);
 
-      const duration = 5600;
+      const duration = 4200;
       const startTime = performance.now();
 
       const tick = (now: number) => {
         if (disposed || skippedRef.current) return;
-        const raw = Math.min(1, (now - startTime) / duration);
-        const currentPct = Math.round(raw * 100);
-        const emptyPct = 95 - raw * 110;
+        const elapsed = now - startTime;
+        const p91Time = duration * 0.91;
+        let progress = 0;
+
+        if (elapsed < p91Time) {
+          progress = (elapsed / p91Time) * 0.91;
+        } else {
+          // Accelerate 91% -> 100% finish (~140ms)
+          const tailProgress = Math.min(1, (elapsed - p91Time) / 140);
+          progress = 0.91 + tailProgress * 0.09;
+        }
+
+        const currentPct = Math.round(progress * 100);
+        const emptyPct = 95 - progress * 110;
 
         setPercent(currentPct);
         if (markRef.current) {
           markRef.current.style.setProperty('--empty', `${emptyPct.toFixed(2)}%`);
         }
 
-        if (raw < 1) {
+        if (progress < 1) {
           rafId = requestAnimationFrame(tick);
         } else {
           setPercent(100);
           if (markRef.current) markRef.current.style.setProperty('--empty', '-15%');
-          pauseTimer = window.setTimeout(triggerExit, 600);
+          pauseTimer = window.setTimeout(triggerExit, 220);
         }
       };
 
