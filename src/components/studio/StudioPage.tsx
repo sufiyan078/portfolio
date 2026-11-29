@@ -1,8 +1,7 @@
 import { ArrowGlyph } from './ArrowGlyph';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { PLAYER_PROFILE } from '../../data/player';
-import { INVENTORY_CATEGORIES } from '../../data/inventory';
 import { ProjectContact } from './ProjectContact';
+import { AboutSection } from './AboutSection';
 import { projectOrder, projectPresentation, type ProjectId } from './projectPresentation';
 import { ProcessSection } from './ProcessSection';
 import { LiquidTextMorph } from './LiquidTextMorph';
@@ -126,7 +125,6 @@ function FooterWordmark() {
 
 export function StudioPage() {
   const [activeCase,setActiveCase] = useState<ProjectId|null>(caseFromHash);
-  const [openTechCategory, setOpenTechCategory] = useState<string | null>(null);
   const [openService, setOpenService] = useState<string | null>(null);
   const [isWorkExpanded, setIsWorkExpanded] = useState(false);
   const [soundOn,setSoundOn] = useState(false);
@@ -299,33 +297,7 @@ export function StudioPage() {
           );
         })}</div></section>
       <ProcessSection />
-      <section id="about" className="studio-about section-pad"><div className="section-marker"><span className="section-pill">About Me</span><span className="notranslate" translate="no">SUFIYAN AHMED · FULL STACK ENGINEER</span></div><div className="about-layout"><div className="about-statement"><div className="about-art" aria-hidden="true"><span className="about-art-label">THE PERSON / THE PRACTICE</span><span className="about-monogram notranslate" translate="no">sa.</span><span className="about-art-footer">A curious mind.<br/>An engineering approach.</span><i/><i/><i/></div><h2>I like making<br/>complex things<br/><em>make sense.</em></h2></div><div className="about-copy"><p className="large-copy">{PLAYER_PROFILE.bio}</p><p>My work brings together full-stack engineering, data analysis and automation. I care about what happens after a feature ships: whether people can understand it, use it and keep building on it.</p><p>For me, the interface and the system are part of the same problem. Both should make the next step clearer.</p><a className="text-link about-work-link" href="#contact">Work with me <ArrowGlyph/></a><div className="about-principles-cards">{PLAYER_PROFILE.philosophy.slice(0,3).map(item=><div key={item.number} className="about-principle-card"><div className="about-principle-card-header"><span className="about-principle-card-num">{item.number}</span><h3 className="about-principle-card-title">{item.title}</h3></div><p className="about-principle-card-text">{item.text}</p></div>)}</div></div></div>
-        <div className="technology-block"><div><div className="section-pill-wrap"><span className="section-pill">Tech Stack</span></div><h3>Technical range.<br/>Practical application.</h3></div><div className="technology-groups">{INVENTORY_CATEGORIES.map(group=>{
-          const isOpen = openTechCategory === group.id;
-          return (
-            <details
-              key={group.id}
-              name="technology-groups"
-              open={isOpen}
-              onToggle={e => {
-                const isNowOpen = (e.currentTarget as HTMLDetailsElement).open;
-                if (isNowOpen) setOpenTechCategory(group.id);
-                else if (openTechCategory === group.id) setOpenTechCategory(null);
-              }}
-            >
-              <summary
-                onClick={e => {
-                  e.preventDefault();
-                  setOpenTechCategory(current => (current === group.id ? null : group.id));
-                }}
-              >
-                {group.name}<span>+</span>
-              </summary>
-              <div className="technology-group-drawer"><TechIconsRow items={group.techList}/></div>
-            </details>
-          );
-        })}</div></div>
-      </section>
+      <AboutSection />
       <ProjectContact/>
     </main>
     <footer className="studio-footer"><FooterWordmark /><span>Independent engineering. Thoughtfully built.</span><div><span>© {new Date().getFullYear()}</span><a href="#top">Back to top ↑</a></div></footer>
