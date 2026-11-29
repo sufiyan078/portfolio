@@ -1,177 +1,143 @@
-import { useCallback, useRef, useState } from 'react';
-import { useScrollTimeline } from '../story/useScrollTimeline';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ProcessWebGLStrip } from './ProcessWebGLStrip';
 
 export const PROCESS_STEPS = [
-  ['Understand', 'Start with the right problem.', 'Clarify the people, workflow, constraints and what a useful outcome looks like.'],
-  ['Structure', 'Make the moving parts clear.', 'Map the information, data model and system boundaries before building around them.'],
-  ['Build', 'Turn the model into a product.', 'Develop the interface, application logic and integrations in manageable iterations.'],
-  ['Validate', 'Test the reality, not just the happy path.', 'Check usability, data quality, edge cases and performance against the actual workflow.'],
-  ['Deliver', 'Make the handover part of the work.', 'Deploy the application, explain how it works and document what comes next.'],
+  {
+    num: '01',
+    name: 'Understand',
+    title: 'Start with the right problem.',
+    desc: 'Clarify the people, workflow, constraints and what a useful outcome looks like.',
+    deliverable: 'Scope & Constraints Brief',
+    mark: '↗',
+  },
+  {
+    num: '02',
+    name: 'Structure',
+    title: 'Make the moving parts clear.',
+    desc: 'Map the information, data model and system boundaries before building around them.',
+    deliverable: 'Data Model & Architecture',
+    mark: '⊞',
+  },
+  {
+    num: '03',
+    name: 'Build',
+    title: 'Turn the model into a product.',
+    desc: 'Develop the interface, application logic and integrations in manageable iterations.',
+    deliverable: 'Working Product Iterations',
+    mark: '⌘',
+  },
+  {
+    num: '04',
+    name: 'Validate',
+    title: 'Test the reality, not just the happy path.',
+    desc: 'Check usability, data quality, edge cases and performance against the actual workflow.',
+    deliverable: 'Edge-Case & Load Audit',
+    mark: '✓',
+  },
+  {
+    num: '05',
+    name: 'Deliver',
+    title: 'Make the handover part of the work.',
+    desc: 'Deploy the application, explain how it works and document what comes next.',
+    deliverable: 'Live Deploy & Handover Docs',
+    mark: '↗',
+  },
 ] as const;
 
-const PROCESS_MARKS = ['↗', '⊞', '⌘', '✓', '↗'] as const;
-
 export function ProcessSection() {
+  const total = PROCESS_STEPS.length;
+  const maxIndex = total - 1;
   const trackRef = useRef<HTMLElement>(null);
-  const [activeStep, setActiveStep] = useState(0);
-  const [stepProgress, setStepProgress] = useState(0);
-  const [overallProgress, setOverallProgress] = useState(0);
+  const scrollProgressRef = useRef(0);
 
-  const totalSteps = PROCESS_STEPS.length;
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const update = useCallback((progress: number, reduced: boolean) => {
-    if (reduced) {
-      setActiveStep(0);
-      setStepProgress(1);
-      setOverallProgress(1);
-      return;
+  // Scroll-driven progression from Card 01 -> Card 05 (right to left), then releases to next slide
+  useEffect(() => {
+    const updateFromScroll = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const headerOffset = window.innerWidth <= 760 ? 74 : 90;
+      const stageHeight = Math.max(1, window.innerHeight - headerOffset);
+      const scrollable = Math.max(1, rect.height - stageHeight);
+      const passed = Math.max(0, Math.min(scrollable, headerOffset - rect.top));
+      scrollProgressRef.current = passed / scrollable;
+    };
+
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
+    window.addEventListener('resize', updateFromScroll, { passive: true });
+    updateFromScroll();
+
+    return () => {
+      window.removeEventListener('scroll', updateFromScroll);
+      window.removeEventListener('resize', updateFromScroll);
+    };
+  }, []);
+
+  const scrollToStep = useCallback(
+    (targetIdx: number) => {
+      const clamped = Math.max(0, Math.min(maxIndex, targetIdx));
+      const track = trackRef.current;
+      if (!track) return;
+      const rect = track.getBoundingClientRect();
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const headerOffset = window.innerWidth <= 760 ? 74 : 90;
+      const stageHeight = Math.max(1, window.innerHeight - headerOffset);
+      const scrollable = Math.max(1, rect.height - stageHeight);
+      const trackTop = rect.top + scrollTop - headerOffset;
+      const targetScroll = trackTop + (clamped / maxIndex) * scrollable;
+
+      window.scrollTo({
+        top: Math.max(0, targetScroll),
+        behavior: 'smooth',
+      });
+    },
+    [maxIndex]
+  );
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      scrollToStep(activeIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      scrollToStep(activeIndex - 1);
     }
-
-    setOverallProgress(progress);
-
-    // Dynamic steps across progress [0, 1]
-    const clamped = Math.max(0, Math.min(0.9999, progress));
-    const step = Math.min(totalSteps - 1, Math.floor(clamped * totalSteps));
-    const subProgress = (clamped * totalSteps) - step;
-
-    setActiveStep(current => (current === step ? current : step));
-    setStepProgress(subProgress);
-  }, [totalSteps]);
-
-  useScrollTimeline(trackRef, update);
-
-  const scrollToStep = (index: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const rect = track.getBoundingClientRect();
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const trackTop = rect.top + scrollTop;
-    const trackHeight = rect.height;
-    const viewportHeight = window.innerHeight;
-    const scrollableDistance = trackHeight - viewportHeight;
-    const targetProgress = (index + 0.5) / totalSteps;
-    const targetScroll = trackTop + targetProgress * scrollableDistance;
-
-    window.scrollTo({
-      top: targetScroll,
-      behavior: 'smooth',
-    });
   };
 
-  const sealRotation = overallProgress * 300;
+  const activeStep = PROCESS_STEPS[activeIndex];
 
   return (
-    <section id="process" className="studio-process-track" ref={trackRef}>
-      <div className="studio-process-stage">
+    <section
+      id="process"
+      ref={trackRef}
+      className="studio-process-cylinder-track"
+      onKeyDown={onKeyDown}
+      tabIndex={0}
+      aria-label="How I Work"
+    >
+      <div className="studio-process-cylinder">
         <div className="section-marker">
           <span className="section-pill">How I Work</span>
         </div>
 
-        <div className="process-scrolly-grid">
-          {/* Left Column: Anchor & Thesis */}
-          <div className="process-scrolly-left">
-            <div className="section-heading">
-              <h2>Less mystery.<br /><em>More momentum.</em></h2>
-              <p>A clear process makes room for better decisions. I connect the business problem to the technical details, then make the work visible along the way.</p>
-            </div>
+        <div className="process-cylinder-header">
+          <h2>
+            Less mystery. <em>More momentum.</em>
+          </h2>
+        </div>
 
-            {/* Step progress pills / timeline indicator */}
-            <div className="process-step-tracker" role="tablist" aria-label="Process steps">
-              <span className="process-step-badge">STEP 0{activeStep + 1} / 0{totalSteps}</span>
-              <div className="process-step-pills">
-                {PROCESS_STEPS.map(([name], idx) => {
-                  const isCurrent = idx === activeStep;
-                  const isPast = idx < activeStep;
-                  const fillWidth = isPast ? 100 : isCurrent ? Math.min(100, Math.max(8, stepProgress * 100)) : 0;
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      className={`process-step-pill-btn ${isCurrent ? 'is-active' : ''}`}
-                      onClick={() => scrollToStep(idx)}
-                      title={`Jump to 0${idx + 1} / ${name}`}
-                      aria-label={`Step 0${idx + 1}: ${name}`}
-                    >
-                      <span
-                        className="process-step-pill-fill"
-                        style={{ width: `${fillWidth}%` }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+        <ProcessWebGLStrip
+          steps={PROCESS_STEPS}
+          scrollProgressRef={scrollProgressRef}
+          onActiveChange={setActiveIndex}
+          onSelectStep={scrollToStep}
+        />
 
-            {/* Kinetic Seal */}
-            <div className="process-seal-interactive" aria-hidden="true">
-              <svg
-                viewBox="0 0 400 400"
-                style={{ transform: `rotate(${sealRotation}deg)` }}
-              >
-                <circle cx="200" cy="200" r="160" />
-                <circle cx="200" cy="200" r="115" />
-                {Array.from({ length: 36 }, (_, i) => (
-                  <path key={i} d="M200 24v24" transform={`rotate(${i * 10} 200 200)`} />
-                ))}
-                <path d="M200 86v228M86 200h228M120 120l160 160M120 280l160-160" />
-              </svg>
-              <div className="process-seal-words">
-                <span
-                  className={`process-seal-word ${activeStep === 0 || activeStep === 1 ? 'is-active' : ''}`}
-                >
-                  THINK.
-                </span>
-                <span
-                  className={`process-seal-word ${activeStep === 2 ? 'is-active' : ''}`}
-                >
-                  BUILD.
-                </span>
-                <em
-                  className={`process-seal-word ${activeStep === 3 || activeStep === 4 ? 'is-active' : ''}`}
-                >
-                  REFINE.
-                </em>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Scrollytelling Step Narrative */}
-          <div className="process-scrolly-right">
-            <ol className="process-scrolly-list">
-              {PROCESS_STEPS.map(([name, title, copy], index) => {
-                const isActive = index === activeStep;
-                const isPassed = index < activeStep;
-                const beamWidth = isActive ? `${Math.min(100, Math.max(5, stepProgress * 100))}%` : isPassed ? '100%' : '0%';
-
-                return (
-                  <li
-                    key={name}
-                    className="process-scrolly-item"
-                    data-active={isActive ? 'true' : 'false'}
-                    onClick={() => scrollToStep(index)}
-                  >
-                    <span className="process-number">0{index + 1}</span>
-                    <div className="process-item-body">
-                      <span className="eyebrow">{name}</span>
-                      <h3>{title}</h3>
-                      <p>{copy}</p>
-                    </div>
-                    <span className="process-mark" aria-hidden="true">
-                      {PROCESS_MARKS[index]}
-                    </span>
-                    <span
-                      className="process-item-progress-beam"
-                      style={{ width: beamWidth }}
-                      aria-hidden="true"
-                    />
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="laptop-process-scroll-cue">Scroll to explore each step <span aria-hidden="true">↓</span></p>
-          </div>
+        <div className="process-active-caption" aria-live="polite">
+          <strong>{activeStep.num} · {activeStep.name}</strong>
+          <span>{activeStep.deliverable}</span>
         </div>
       </div>
     </section>
