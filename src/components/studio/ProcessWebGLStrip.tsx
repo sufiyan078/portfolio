@@ -134,6 +134,7 @@ function createCardTexture(step: ProcessStepItem): THREE.CanvasTexture {
 const VERTEX_SHADER = /* glsl */ `
   uniform float uCardX;
   uniform float uCurveStrength;
+  uniform float uFlatZone;
   varying vec2 vUv;
   varying float vWorldX;
 
@@ -143,8 +144,8 @@ const VERTEX_SHADER = /* glsl */ `
     float wx = pos.x + uCardX;
     vWorldX = wx;
 
-    // Gentle pivenilya-style concave cylinder: center card stays crisp & flat; outer edges curve smoothly
-    float dist = max(0.0, abs(wx) - 1.55);
+    // Gentle concave cylinder: center card stays crisp; outer edges & peeking cards curve smoothly
+    float dist = max(0.0, abs(wx) - uFlatZone);
     pos.z += pow(dist * 0.22, 2.0) * (0.45 * uCurveStrength);
     pos.y *= 1.0 + pow(dist * 0.16, 2.0) * (0.22 * uCurveStrength);
 
@@ -225,6 +226,7 @@ export function ProcessWebGLStrip({
           uMap: { value: textures[idx] },
           uCardX: { value: idx * stride },
           uCurveStrength: { value: 1.0 },
+          uFlatZone: { value: 1.55 },
           uAberration: { value: 0.005 },
           uDim: { value: 1.0 },
         },
@@ -244,12 +246,22 @@ export function ProcessWebGLStrip({
       renderer.setSize(w, h);
 
       const isMobile = w < 760;
-      camera.position.z = isMobile ? 4.4 : 3.85;
+      const vFov = (camera.fov * Math.PI) / 180;
+      const tanHalfFov = Math.tan(vFov / 2);
+
+      if (isMobile) {
+        // Fit the centered card inside ~68% of width and ~76% of height so neighboring
+        // cards peek in clearly on both sides with the concave cylinder curve on all mobile screens.
+        const zForWidth = cardWidth / 0.68 / (2 * tanHalfFov * camera.aspect);
+        const zForHeight = cardHeight / 0.76 / (2 * tanHalfFov);
+        camera.position.z = Math.max(4.4, zForWidth, zForHeight);
+      } else {
+        camera.position.z = 3.85;
+      }
 
       // Sync crosshair overlay box to exact projected size of the center card
       if (crosshairRef.current) {
-        const vFov = (camera.fov * Math.PI) / 180;
-        const visibleHeight = 2 * Math.tan(vFov / 2) * camera.position.z;
+        const visibleHeight = 2 * tanHalfFov * camera.position.z;
         const pxPerUnit = h / visibleHeight;
         crosshairRef.current.style.width = `${Math.round(cardWidth * pxPerUnit)}px`;
         crosshairRef.current.style.height = `${Math.round(cardHeight * pxPerUnit)}px`;
@@ -290,7 +302,8 @@ export function ProcessWebGLStrip({
       }
 
       const isMobile = container.clientWidth < 760;
-      const curveStrength = isMobile ? 0.65 : 1.05;
+      const curveStrength = isMobile ? 3.6 : 1.05;
+      const flatZone = isMobile ? 1.05 : 1.55;
 
       meshes.forEach((mesh, idx) => {
         const worldX = (idx - smoothPos) * stride;
@@ -298,6 +311,7 @@ export function ProcessWebGLStrip({
         const mat = mesh.material as THREE.ShaderMaterial;
         mat.uniforms.uCardX.value = worldX;
         mat.uniforms.uCurveStrength.value = curveStrength;
+        mat.uniforms.uFlatZone.value = flatZone;
         mat.uniforms.uDim.value = Math.max(0.72, 1.0 - Math.abs(idx - smoothPos) * 0.1);
       });
 

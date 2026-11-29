@@ -118,8 +118,10 @@ export function ProcessSection() {
       aria-label="How I Work"
     >
       <div className="studio-process-cylinder">
-        <div className="section-marker">
-          <span className="section-pill">How I Work</span>
+        <div className="section-marker process-section-marker">
+          <div className="process-marker-tab">
+            <span className="section-pill">How I Work</span>
+          </div>
         </div>
 
         <div className="process-cylinder-header">
