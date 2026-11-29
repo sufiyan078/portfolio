@@ -6395,7 +6395,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
     height: calc(100svh - 105px) !important;
     min-height: 0 !important;
     max-height: calc(100svh - 105px) !important;
-    padding: 12px var(--gutter) calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 8px 18px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .hero-layout {
@@ -6412,27 +6412,34 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
+    justify-content: center !important;
     text-align: center !important;
-    gap: 26px !important;
+    gap: clamp(28px, 5vh, 44px) !important;
   }
 
   .hero-copy h1 {
-    font-size: clamp(32px, 9.2vw, 44px) !important;
+    font-size: clamp(32px, 9.5vw, 42px) !important;
     line-height: 1.08 !important;
   }
 
   .hero-copy > p.hero-bio {
     margin: 0 auto !important;
-    max-width: 34ch !important;
+    max-width: 36ch !important;
     text-align: center !important;
-    font-size: 16px !important;
+    font-size: 15.5px !important;
     line-height: 1.65 !important;
     color: rgba(242, 239, 231, 0.88) !important;
   }
 
   .hero-actions {
-    margin-top: 6px !important;
+    margin-top: 4px !important;
     justify-content: center !important;
+    width: 100%;
+  }
+
+  .hero-actions .button {
+    min-width: 240px;
+    justify-content: space-between;
   }
 
   .hero-bottom {
