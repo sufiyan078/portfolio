@@ -61,3 +61,88 @@
   .case-study .case-transformation .flow-core,
   .case-study .case-transformation .flow-output { transition:none; }
 }
+
+/* Case study UI/UX & project visual micro-animations */
+.case-study .case-nav {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.case-study .case-system-steps {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 6px;
+  max-width: 220px;
+}
+
+.case-study .case-system-step-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.18;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.case-study .case-system-step-bar.is-active {
+  opacity: 0.9;
+  transform: scaleY(1.25);
+}
+
+@keyframes casePanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.case-study .case-details details[open] > div {
+  animation: casePanelReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes caseBarGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes caseSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.case-study .report-sheet {
+  animation: casePanelReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.case-study .report-sheet.sheet-1 { animation-delay: 80ms; }
+.case-study .report-sheet.sheet-2 { animation-delay: 160ms; }
+
+.case-study .mini-chart i {
+  transform-origin: bottom center;
+  animation: caseBarGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.case-study .career-analysis .analysis-mark {
+  display: inline-block;
+  animation: caseSpinSlow 18s linear infinite;
+}
+
+.case-study .store-card,
+.case-study .store-mini-card {
+  animation: casePanelReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.case-study .store-mini-card { animation-delay: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-study .case-details details[open] > div,
+  .case-study .report-sheet,
+  .case-study .mini-chart i,
+  .case-study .career-analysis .analysis-mark,
+  .case-study .store-card,
+  .case-study .store-mini-card {
+    animation: none !important;
+  }
+}

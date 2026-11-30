@@ -45,7 +45,17 @@ function CaseSystem({ id }: { id: ProjectId }) {
     ['The result', 'A complete, mobile-first store for 30+ products backed by 14 trust, policy, and compliance pages.'],
   ];
   return <div className="case-system-track" ref={track}><div className="case-system-stage" ref={stage}>
-    <div className="case-system-caption"><span className="eyebrow">SYSTEM LENS / 0{step+1}</span><h3>{captions[step][0]}</h3><p>{captions[step][1]}</p><span className="scroll-instruction">Scroll to follow the system ↓</span></div>
+    <div className="case-system-caption">
+      <span className="eyebrow">SYSTEM LENS / 0{step+1}</span>
+      <div className="case-system-steps" aria-hidden="true">
+        {captions.map((_, i) => (
+          <span key={i} className={`case-system-step-bar${i <= step ? ' is-active' : ''}`} />
+        ))}
+      </div>
+      <h3>{captions[step][0]}</h3>
+      <p>{captions[step][1]}</p>
+      <span className="scroll-instruction">Scroll to follow the system ↓</span>
+    </div>
     <CaseTransformation id={id}/>
   </div></div>;
 }

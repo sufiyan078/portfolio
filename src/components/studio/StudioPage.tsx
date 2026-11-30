@@ -37,12 +37,21 @@ function FooterWordmark() {
     const container = containerRef.current;
     if (!container) return;
 
+    let wasAtEnd = false;
     const io = new IntersectionObserver(
       (entries) => {
         const isAtEnd = entries.some((entry) => entry.isIntersecting);
         if (progressFillRef.current) {
           progressFillRef.current.classList.toggle('is-drawn', isAtEnd);
         }
+        if (isAtEnd && !wasAtEnd) {
+          container.classList.remove('is-elastic');
+          void container.offsetWidth;
+          container.classList.add('is-elastic');
+        } else if (!isAtEnd) {
+          container.classList.remove('is-elastic');
+        }
+        wasAtEnd = isAtEnd;
       },
       { threshold: 0.35 }
     );

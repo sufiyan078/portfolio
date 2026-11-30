@@ -8793,6 +8793,100 @@ body,
   }
 }
 
+@keyframes folderContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ftp-band[data-open="true"] .folder-expanded-content {
+  animation: folderContentIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ftp-band[data-open="true"] .folder-bullet-item {
+  animation: folderContentIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--bullet-idx, 0) * 55ms + 40ms);
+}
+
+.folder-explore-btn span {
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-explore-btn:hover span {
+  transform: translate(3px, -3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ftp-band[data-open="true"] .folder-expanded-content,
+  .ftp-band[data-open="true"] .folder-bullet-item {
+    animation: none !important;
+  }
+}
+
+/* Elastic rubber stretch-and-release (bottom fixed, top stretches up & collapses) on footer "Sufiyan Ahmed ↗" */
+@keyframes footerRubberSnap {
+  0% {
+    transform: scaleY(1);
+  }
+  22% {
+    transform: scaleY(1.55);
+  }
+  44% {
+    transform: scaleY(0.76);
+  }
+  62% {
+    transform: scaleY(1.14);
+  }
+  78% {
+    transform: scaleY(0.94);
+  }
+  90% {
+    transform: scaleY(1.03);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.studio-footer,
+.studio-footer .wordmark {
+  overflow: visible !important;
+}
+
+.studio-footer .wordmark .footer-name-text {
+  display: inline-block;
+}
+
+.studio-footer .wordmark .footer-name-text,
+.studio-footer .wordmark .footer-name-arrow,
+.studio-footer .wordmark .footer-mobile-view {
+  transform-origin: center bottom !important;
+  will-change: transform;
+}
+
+.studio-footer .wordmark.is-elastic .footer-name-text,
+.studio-footer .wordmark.is-elastic .footer-mobile-view {
+  animation: footerRubberSnap 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.studio-footer .wordmark.is-elastic .footer-name-arrow {
+  animation: footerRubberSnap 0.95s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-footer .wordmark.is-elastic .footer-name-text,
+  .studio-footer .wordmark.is-elastic .footer-name-arrow,
+  .studio-footer .wordmark.is-elastic .footer-mobile-view {
+    animation: none !important;
+  }
+}
+
 .studio-header.is-header-scrolled .identity-name {
   color: #F2EFE7;
 }

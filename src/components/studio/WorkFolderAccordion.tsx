@@ -130,7 +130,11 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
                   <div className="folder-expanded-right">
                     <div className="folder-bullets-grid">
                       {project.bullets.map((bullet, idx) => (
-                        <div key={idx} className="folder-bullet-item">
+                        <div
+                          key={idx}
+                          className="folder-bullet-item"
+                          style={{ '--bullet-idx': idx } as React.CSSProperties}
+                        >
                           <span className="folder-bullet-dot">○</span>
                           <span className="folder-bullet-text">{bullet}</span>
                         </div>
