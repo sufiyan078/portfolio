@@ -8914,6 +8914,38 @@ body,
   }
 }
 
+/* Storytelling 4-beat layout inside expanded project folders */
+.folder-story-grid {
+  max-width: 520px;
+  gap: 18px 28px;
+}
+
+.folder-story-beat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 5px;
+}
+
+.folder-story-beat .folder-bullet-text {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.45;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.folder-story-stage {
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--meta-color, var(--on2));
+  opacity: 0.92;
+}
+
 .studio-header.is-header-scrolled .identity-name {
   color: #F2EFE7;
 }

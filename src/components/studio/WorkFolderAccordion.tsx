@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { ProjectId } from './projectPresentation';
 
+interface StoryBeat {
+  stage: string;
+  text: string;
+}
+
 interface FolderProject {
   id: ProjectId;
   number: string;
@@ -11,7 +16,7 @@ interface FolderProject {
   title: string;
   discipline: string;
   subtitle: string;
-  bullets: string[];
+  storyBeats: StoryBeat[];
   chapterMeta: string;
 }
 
@@ -24,9 +29,14 @@ const FOLDER_PROJECTS: FolderProject[] = [
     tone: 'green',
     title: 'Monthly Inventory Visualization',
     discipline: 'Inventory Analytics & Executive BI',
-    subtitle: 'From ERP exports to governed dataset history, aging analysis and executive reports.',
-    bullets: ['ERP Normalization', 'Aging & Risk Rules', 'Governed Cloud History', 'Executive PDF & PPT Reports'],
-    chapterMeta: 'Project 01 · Enterprise Client',
+    subtitle: 'Every month-end, finance teams were drowning in disconnected ERP spreadsheets—guessing which stock was aging and where capital was quietly trapped.',
+    storyBeats: [
+      { stage: '01 · Before', text: 'Irregular ERP exports with shifting headers & missing suppliers' },
+      { stage: '02 · Turning Point', text: 'Two-pass SheetJS normalizer recovers schemas in the browser' },
+      { stage: '03 · Craft', text: 'Explicit aging & risk rules wired to cascading org filters' },
+      { stage: '04 · Impact', text: 'Governed cloud history & instant Excel, PDF, and PPT decks' },
+    ],
+    chapterMeta: 'Chapter 01 · Enterprise Client',
   },
   {
     id: 'mission-03',
@@ -36,9 +46,14 @@ const FOLDER_PROJECTS: FolderProject[] = [
     tone: 'terracotta',
     title: 'Quarterly Inventory Reconciliation',
     discipline: 'Audit Reconciliation & Reporting',
-    subtitle: 'One model. Every report. Deterministic stock-count reconciliation, discrepancy audit and evidence.',
-    bullets: ['Workbook Validation', 'Deterministic Model', 'Audit Trail & Evidence', 'Multi-Deliverable Generator'],
-    chapterMeta: 'Project 02 · Enterprise Client',
+    subtitle: 'Quarterly physical stock-takes meant days of fragile VLOOKUPs, mismatched counts, and scrambling to assemble audit sign-off packs under deadline.',
+    storyBeats: [
+      { stage: '01 · Before', text: 'Manual stock-count matching risked missed shortages & excess' },
+      { stage: '02 · Turning Point', text: 'One deterministic model profiles & validates every workbook' },
+      { stage: '03 · Craft', text: 'Discrepancies linked to evidence & 3-tier audit sign-off' },
+      { stage: '04 · Impact', text: 'PDF, editable PowerPoint, and Excel reports from one truth' },
+    ],
+    chapterMeta: 'Chapter 02 · Enterprise Client',
   },
   {
     id: 'mission-02',
@@ -48,9 +63,14 @@ const FOLDER_PROJECTS: FolderProject[] = [
     tone: 'lilac',
     title: 'CareerAI Workflow Platform',
     discipline: 'AI Application & Product Engineering',
-    subtitle: 'Better applications. Less repetition. Structured AI output for resume creation and ATS scoring.',
-    bullets: ['Gemini Flash LLM', 'ATS Scoring & Keywords', 'Tailored Cover Letters', 'Streamed Generation'],
-    chapterMeta: 'Project 03 · CareerAI',
+    subtitle: 'Job seekers spent hours rewriting the same resume for every role—only to get filtered out by opaque ATS parsers or generic AI fluff.',
+    storyBeats: [
+      { stage: '01 · Before', text: 'Generic chat prompts hallucinated skills & missed ATS keywords' },
+      { stage: '02 · Turning Point', text: 'Paired resume & job description in structured Gemini prompts' },
+      { stage: '03 · Craft', text: 'Streamed ATS scoring, tailored resumes & cover letters' },
+      { stage: '04 · Impact', text: 'Connected career platform with JSearch, auth & billing' },
+    ],
+    chapterMeta: 'Chapter 03 · CareerAI',
   },
   {
     id: 'mission-04',
@@ -60,9 +80,14 @@ const FOLDER_PROJECTS: FolderProject[] = [
     tone: 'ink',
     title: "Men's Apparel Store System",
     discipline: 'Store Architecture & Product Systems',
-    subtitle: 'Built around fit, fabric and trust. Transparent sizing, GSM details & frictionless Indian checkout.',
-    bullets: ['Fit Confidence UI', 'Fabric & GSM Specs', 'Transparent Returns', 'UPI & COD Checkout'],
-    chapterMeta: 'Project 04 · Apparel Label',
+    subtitle: 'First-time apparel shoppers hesitate over three doubts: Will it fit? Is the fabric truly heavyweight? And how easy is it to exchange?',
+    storyBeats: [
+      { stage: '01 · Before', text: 'Generic store templates hid sizing specs & created checkout friction' },
+      { stage: '02 · Turning Point', text: 'Built every section to answer buyer doubts before they ask' },
+      { stage: '03 · Craft', text: 'Centimeter charts, 420 GSM specs & in-stock size filtering' },
+      { stage: '04 · Impact', text: '30+ products, UPI & COD checkout, and 14 trust pages' },
+    ],
+    chapterMeta: 'Chapter 04 · Apparel Label',
   },
 ];
 
@@ -204,7 +229,7 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
     const stage = stageRef.current;
     if (!stage) return;
 
-    const updateClipPaths = () => {
+    const updateMasks = () => {
       const folders = stage.querySelectorAll<HTMLElement>('.ftp-folder');
       for (const folder of folders) {
         const tab = folder.querySelector<HTMLElement>('.ftp-ftab');
@@ -221,8 +246,8 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
         const tx1 = Math.max(0, tRect.left - fRect.left);
         const tx2 = Math.min(fw, tRect.right - fRect.left);
         const by = Math.max(0, bRect.top - fRect.top);
-        const fr = 12;
-        const br = 18;
+        const fr = parseFloat(getComputedStyle(tab).getPropertyValue('--fr')) || 12;
+        const br = parseFloat(getComputedStyle(folder).getPropertyValue('--br')) || 18;
 
         if (fw <= br * 2 || fh <= by + br || tx2 <= tx1 + fr * 2) continue;
 
@@ -246,17 +271,30 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
           'Z',
         ].join(' ');
 
-        topo.style.clipPath = `path("${d}")`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${fw}" height="${fh}" viewBox="0 0 ${fw} ${fh}"><path d="${d}" fill="#fff"/></svg>`;
+        const maskUrl = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+        topo.style.maskImage = maskUrl;
+        topo.style.webkitMaskImage = maskUrl;
+        topo.style.maskSize = '100% 100%';
+        topo.style.webkitMaskSize = '100% 100%';
+        topo.style.maskRepeat = 'no-repeat';
+        topo.style.webkitMaskRepeat = 'no-repeat';
       }
     };
 
-    const ro = new ResizeObserver(updateClipPaths);
+    const ro = new ResizeObserver(updateMasks);
     ro.observe(stage);
-    updateClipPaths();
-    window.addEventListener('resize', updateClipPaths, { passive: true });
+    const folders = stage.querySelectorAll<HTMLElement>('.ftp-folder');
+    for (const folder of folders) {
+      ro.observe(folder);
+    }
+    updateMasks();
+    const rafId = requestAnimationFrame(updateMasks);
+    window.addEventListener('resize', updateMasks, { passive: true });
     return () => {
+      cancelAnimationFrame(rafId);
       ro.disconnect();
-      window.removeEventListener('resize', updateClipPaths);
+      window.removeEventListener('resize', updateMasks);
     };
   }, [activeId]);
 
@@ -316,15 +354,15 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
                   </div>
 
                   <div className="folder-expanded-right">
-                    <div className="folder-bullets-grid">
-                      {project.bullets.map((bullet, idx) => (
+                    <div className="folder-bullets-grid folder-story-grid">
+                      {project.storyBeats.map((beat, idx) => (
                         <div
-                          key={idx}
-                          className="folder-bullet-item"
+                          key={beat.stage}
+                          className="folder-bullet-item folder-story-beat"
                           style={{ '--bullet-idx': idx } as React.CSSProperties}
                         >
-                          <span className="folder-bullet-dot">○</span>
-                          <span className="folder-bullet-text">{bullet}</span>
+                          <span className="folder-story-stage">{beat.stage}</span>
+                          <span className="folder-bullet-text">{beat.text}</span>
                         </div>
                       ))}
                     </div>
@@ -336,9 +374,9 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
                         e.stopPropagation();
                         onOpenCase(project.id);
                       }}
-                      aria-label={`Explore ${project.title}`}
+                      aria-label={`Read ${project.title} story`}
                     >
-                      Explore the system <span>↗</span>
+                      Read the full story <span>↗</span>
                     </button>
                   </div>
                 </div>
