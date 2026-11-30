@@ -28,6 +28,26 @@ function FooterWordmark() {
   const desktopArrowRef = useRef<HTMLSpanElement>(null);
   const mobileText1Ref = useRef<HTMLSpanElement>(null);
   const mobileText2Ref = useRef<HTMLSpanElement>(null);
+  const progressTrackRef = useRef<HTMLSpanElement>(null);
+  const progressFillRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const isAtEnd = entries.some((entry) => entry.isIntersecting);
+        if (progressFillRef.current) {
+          progressFillRef.current.classList.toggle('is-drawn', isAtEnd);
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    io.observe(container);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -77,6 +97,19 @@ function FooterWordmark() {
           }
         }
       }
+
+      // Align scroll progress line cleanly from the first letter to the exact end character
+      if (progressTrackRef.current) {
+        const cRect = container.getBoundingClientRect();
+        const endEl = isMobile ? mobileText2Ref.current : desktopArrowRef.current;
+        if (endEl && cRect.width > 0) {
+          const endRect = endEl.getBoundingClientRect();
+          const exactWidth = Math.max(0, Math.min(cRect.width, endRect.right - cRect.left));
+          if (exactWidth > 20) {
+            progressTrackRef.current.style.width = `${exactWidth.toFixed(1)}px`;
+          }
+        }
+      }
     };
 
     const ro = new ResizeObserver(fit);
@@ -105,6 +138,9 @@ function FooterWordmark() {
       href="#top"
       aria-label="Sufiyan Ahmed — back to top"
     >
+      <span ref={progressTrackRef} className="footer-scroll-track" aria-hidden="true">
+        <span ref={progressFillRef} className="footer-scroll-fill" />
+      </span>
       <span ref={desktopTextRef} className="footer-name-text">Sufiyan Ahmed</span>
       <span ref={desktopArrowRef} className="footer-name-arrow" aria-hidden="true"><ArrowGlyph /></span>
 
@@ -132,6 +168,24 @@ export function StudioPage() {
   const returnScroll = useRef<number|null>(null);
   const contactPending = useRef(false);
   const main = useRef<HTMLElement>(null);
+  const serviceListRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const listEl = serviceListRef.current;
+    if (!listEl) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          listEl.classList.add('is-lines-drawn');
+        } else {
+          listEl.classList.remove('is-lines-drawn');
+        }
+      },
+      { threshold: 0.25, rootMargin: '0px 0px -8% 0px' }
+    );
+    io.observe(listEl);
+    return () => io.disconnect();
+  }, []);
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = header.current;
@@ -267,7 +321,7 @@ export function StudioPage() {
             <span className="section-pill">Services</span>
           </div>
         </div>
-        <div className="section-heading"><h2>Your next chapter.<br/><em>Built together.</em></h2><p>You don’t need to arrive with a technical specification. A messy workflow, an underused dataset or an idea worth testing is a good starting point.</p></div><div className="service-list">{services.map(([title,lead,copy,tools],index)=>{
+        <div className="section-heading"><h2>Your next chapter.<br/><em>Built together.</em></h2><p>You don’t need to arrive with a technical specification. A messy workflow, an underused dataset or an idea worth testing is a good starting point.</p></div><div ref={serviceListRef} className="service-list">{services.map(([title,lead,copy,tools],index)=>{
           const isOpen = openService === title;
           return (
             <details
@@ -307,7 +361,7 @@ export function StudioPage() {
       <AboutSection />
       <ProjectContact/>
     </main>
-    <footer className="studio-footer"><FooterWordmark /><span>Independent engineering. Thoughtfully built.</span><div><span>© {new Date().getFullYear()}</span><a href="#top">Back to top ↑</a></div></footer>
+    <footer className="studio-footer"><FooterWordmark /><div><span>© {new Date().getFullYear()}</span><a href="#top">Back to top ↑</a></div></footer>
     <FloatingNavBar activeCase={activeCase} onCloseCase={closeCase} />
     {activeCase&&<Suspense fallback={<div className="case-loading" role="status"><p>Opening case study…</p><button onClick={closeCase}>Back to work</button></div>}><CaseStudy key={activeCase} id={activeCase} onClose={closeCase} onContact={()=>{contactPending.current=true;closeCase();}}/></Suspense>}
   </>;

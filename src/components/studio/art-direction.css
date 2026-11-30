@@ -3243,18 +3243,35 @@ body>.skiptranslate {
     display: none !important;
   }
 
+  .contact-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .contact-intro {
+    display: contents;
+  }
+
   .contact-intro h2 {
     font-size: 52px;
+    order: 1;
   }
 
   .contact-intro>p {
     font-size: 14px;
     margin-bottom: 24px;
+    order: 2;
+  }
+
+  .contact-form-wrap {
+    order: 3;
   }
 
   .contact-channels {
+    order: 4;
     gap: 16px 22px;
-    margin-top: 28px;
+    margin-top: 32px;
   }
 
   .contact-channels .contact-networks {
@@ -5839,9 +5856,9 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   padding-top: var(--th, 30px);
   --fr: 12px;
   --br: 18px;
-  --c: #FFFFFF;
-  --on: #0C1E29;
-  --on2: #8B004A;
+  --c: #9E1B32;
+  --on: #FFFDF8;
+  --on2: #FFFBD4;
 }
 
 .ftp-band {
@@ -5938,7 +5955,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   font-family: var(--font-label);
   font-size: 15px;
   font-weight: 800;
-  color: #8B004A;
+  color: var(--on2);
   font-variant-numeric: tabular-nums;
 }
 
@@ -5950,7 +5967,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: #0C1E29; /* Crisp, solid, readable deep ink */
+  color: var(--on);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5963,7 +5980,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 }
 
 .ftp-band:hover .ftp-band-t {
-  color: #8B004A;
+  color: var(--on);
   transform: translateX(6px);
 }
 
@@ -8479,9 +8496,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 
 /* ── Preloader 3D Particle Sculpture & Elevated Contrast ────────────────── */
 .intro-loader {
-  background: radial-gradient(circle at 38% 36%, rgba(184, 74, 110, 0.14), transparent 48%),
-    radial-gradient(circle at 68% 66%, rgba(90, 130, 200, 0.14), transparent 52%),
-    #0C0E13;
+  background: #111214;
 }
 
 .intro-loader-particles {
@@ -8514,4 +8529,97 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 
 .intro-loader-word--base {
   color: #232B3B;
+}
+
+/* ── Footer Wordmark Scroll Progress Line ───────────────────────────────── */
+.studio-footer .wordmark {
+  position: relative;
+  padding-top: 22px;
+}
+
+.footer-scroll-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.footer-scroll-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: rgba(242, 239, 231, 0.55);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.footer-scroll-fill.is-drawn {
+  transform: scaleX(1);
+}
+
+@media (max-width: 760px) {
+  .studio-footer .wordmark {
+    padding-top: 16px;
+  }
+}
+
+/* ── Services Divider Lines Draw Animation ──────────────────────────────── */
+.service-list {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.service-list details {
+  position: relative;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+.service-list details::before,
+.service-list details:last-child::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(72, 37, 47, 0.55);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.service-list details::before {
+  top: 0;
+}
+
+.service-list details:nth-child(1)::before { transition-delay: 0ms; }
+.service-list details:nth-child(2)::before { transition-delay: 320ms; }
+.service-list details:nth-child(3)::before { transition-delay: 640ms; }
+.service-list details:nth-child(4)::before { transition-delay: 960ms; }
+.service-list details:nth-child(5)::before { transition-delay: 1280ms; }
+
+.service-list details:last-child::after {
+  bottom: 0;
+  transition-delay: 1600ms;
+}
+
+.service-list.is-lines-drawn details::before,
+.service-list.is-lines-drawn details:last-child::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-list details::before,
+  .service-list details:last-child::after,
+  .footer-scroll-fill {
+    transition: none !important;
+    transform: scaleX(1) !important;
+  }
 }
