@@ -6010,21 +6010,43 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 
 /* Tone Colors on Selection (Matching User-Specified Images 2, 3, 4, 5) */
 
-/* Tactile organic paper texture on expanded folder cards (line-free, natural grain) */
-.ftp-band[data-open="true"] .ftp-fbody {
+/* 3D-embossed topographic contour texture continuous across folder tab + body (collapsed & expanded) */
+.ftp-band .ftp-fbody {
   position: relative;
+  overflow: hidden;
 }
 
-.ftp-band[data-open="true"] .ftp-fbody::before {
-  content: "";
+.ftp-band .ftp-ftab,
+.ftp-band .ftp-fbody {
+  z-index: 0;
+}
+
+.ftp-band .ftp-ftab-label,
+.ftp-band .ftp-band-head,
+.ftp-band[data-open="true"] .folder-expanded-content {
+  position: relative;
+  z-index: 2;
+}
+
+.ftp-band .ftp-topo-layer {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
   z-index: 1;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
-  background-repeat: repeat;
+  background-image: var(--topo-bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   mix-blend-mode: overlay;
+  opacity: 0.56;
+}
+
+.ftp-band[data-open="true"] .ftp-topo-layer {
+  opacity: 0.68;
+}
+
+.ftp-folder[data-open="true"][data-tone="lilac"] .ftp-topo-layer {
+  opacity: 0.46;
 }
 
 /* Option 1: Image 2 Green (#5E775E) */
@@ -6033,12 +6055,12 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   --on: #FFFFFF;
   --on2: #FFFBD4;
   --meta-color: #FFFBD4;
-  --sub-color: rgba(255, 255, 255, 0.92);
+  --sub-color: #FFFFFF;
   --bullet-color: #FFFFFF;
   --bullet-dot-color: #FFFBD4;
-  --badge-bg: rgba(255, 255, 255, 0.18);
+  --badge-bg: rgba(12, 30, 41, 0.28);
   --badge-color: #FFFBD4;
-  --badge-border: rgba(255, 255, 255, 0.35);
+  --badge-border: rgba(255, 251, 212, 0.35);
   --btn-bg: #FFFBD4;
   --btn-color: #0C1E29;
   --btn-border: #FFFBD4;
@@ -6047,18 +6069,23 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   filter: drop-shadow(0 -1.5px 0 rgba(94, 119, 94, 0.95)) drop-shadow(0 18px 42px rgba(12, 30, 41, 0.22));
 }
 
+.ftp-folder[data-open="true"][data-tone="green"] .folder-expanded-content,
+.ftp-folder[data-open="true"][data-tone="terracotta"] .folder-expanded-content {
+  text-shadow: 0 1px 8px rgba(12, 30, 41, 0.45);
+}
+
 /* Option 2: Image 3 Terracotta (#C87740) */
 .ftp-folder[data-open="true"][data-tone="terracotta"] {
   --c: #C87740;
   --on: #FFFFFF;
   --on2: #FFFBD4;
   --meta-color: #FFFBD4;
-  --sub-color: rgba(255, 255, 255, 0.92);
+  --sub-color: #FFFFFF;
   --bullet-color: #FFFFFF;
   --bullet-dot-color: #FFFBD4;
-  --badge-bg: rgba(255, 255, 255, 0.18);
+  --badge-bg: rgba(12, 30, 41, 0.28);
   --badge-color: #FFFBD4;
-  --badge-border: rgba(255, 255, 255, 0.35);
+  --badge-border: rgba(255, 251, 212, 0.35);
   --btn-bg: #FFFBD4;
   --btn-color: #0C1E29;
   --btn-border: #FFFBD4;
