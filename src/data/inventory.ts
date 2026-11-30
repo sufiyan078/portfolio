@@ -104,7 +104,7 @@ export const INVENTORY_CATEGORIES: InventoryCategoryCard[] = [
     cardBg: "from-teal-950/40 via-[#1F150C]/90 to-[#061715]/95",
     rarity: "EPIC",
     description: "Data wrangling, financial modeling, Power BI dashboard creation, automated reporting, and KPI analytics.",
-    techList: ["Python", "Microsoft Excel", "Power BI", "Pandas", "NumPy", "Matplotlib & Seaborn"],
+    techList: ["Python", "Microsoft Excel", "Tableau", "Power BI", "Pandas", "NumPy", "Matplotlib & Seaborn"],
     projectsUsed: ["Inventory Analytics", "Executive BI Portals", "Data Pipelines"],
     iconName: "BarChart3"
   },
@@ -125,6 +125,24 @@ export const INVENTORY_CATEGORIES: InventoryCategoryCard[] = [
     techList: ["Vercel", "Docker", "GitHub & Actions", "CI/CD Pipelines", "Netlify", "Cloudflare"],
     projectsUsed: ["Production Shipping", "Cloud Hosting", "CI/CD Workflows"],
     iconName: "Box"
+  },
+  {
+    id: "inv-marketing",
+    name: "Performance Marketing",
+    categoryName: "Marketing",
+    emoji: "🟨",
+    badgeColor: "bg-orange-500/20 text-orange-400 border-orange-500/60 shadow-[0_0_12px_rgba(249,115,22,0.35)]",
+    borderColor: "border-orange-500/50 hover:border-orange-400",
+    textColor: "text-orange-400",
+    bgColor: "bg-orange-500/15",
+    glowColor: "rgba(249, 115, 22, 0.25)",
+    dotBgColor: "bg-orange-400",
+    cardBg: "from-orange-950/40 via-[#1F150C]/90 to-[#1D0D05]/95",
+    rarity: "EPIC",
+    description: "ROI-focused paid acquisition, server-side conversion tracking, attribution modeling, and high-converting landing funnels.",
+    techList: ["Google Ads", "Meta Ads", "Google Analytics 4", "Google Tag Manager", "Looker Studio", "Semrush"],
+    projectsUsed: ["Paid Acquisition", "Conversion Tracking", "Funnel Optimization"],
+    iconName: "TrendingUp"
   }
 ];
 

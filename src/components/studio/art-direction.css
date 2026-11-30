@@ -8619,10 +8619,11 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 .service-list details:nth-child(3)::before { transition-delay: 640ms; }
 .service-list details:nth-child(4)::before { transition-delay: 960ms; }
 .service-list details:nth-child(5)::before { transition-delay: 1280ms; }
+.service-list details:nth-child(6)::before { transition-delay: 1600ms; }
 
 .service-list details:last-child::after {
   bottom: 0;
-  transition-delay: 1600ms;
+  transition-delay: 1920ms;
 }
 
 .service-list.is-lines-drawn details::before,

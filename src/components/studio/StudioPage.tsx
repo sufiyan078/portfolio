@@ -14,10 +14,11 @@ const CaseStudy = lazy(() => import('./CaseStudy'));
 const baseTitle = 'Sufiyan Ahmed — Independent Engineer · Web, Data & AI';
 const services = [
   ['Web applications','Software built around how you work.','Internal tools, client portals and SaaS products with thoughtful interfaces, authentication and a dependable data layer.','React / Next.js / TypeScript'],
-  ['Data & analytics','Make your information useful.','Excel ingestion, interactive dashboards and reporting systems that turn scattered data into a clear operational picture.','SheetJS / Python / Power BI'],
+  ['Data & analytics','Make your information useful.','Excel ingestion, interactive dashboards and reporting systems that turn scattered data into a clear operational picture.','SheetJS / Python / Tableau / Power BI'],
   ['Automation','Give repetitive work a better system.','Connected workflows, API integrations and automated reporting that reduce the manual steps between input and output.','APIs / n8n / Google Apps Script'],
   ['AI applications','Practical intelligence, built into the workflow.','Resume tools, assistants and structured LLM integrations with clear input boundaries and useful application outputs.','Gemini / Prompt workflows / Firebase'],
   ['Technical systems','A solid foundation for what comes next.','Application architecture, database design and integrations that keep responsibilities clear as a product grows.','System design / SQL / REST & GraphQL'],
+  ['Performance marketing','Turn ad spend into measurable growth.','Paid acquisition campaigns, conversion tracking, landing page funnels and attribution reporting built to scale ROI.','Google Ads / Meta Ads / GA4 / Google Tag Manager'],
 ];
 function caseFromHash(): ProjectId | null {
   return projectOrder.find(id => location.hash === `#case/${projectPresentation[id].slug}`) ?? null;

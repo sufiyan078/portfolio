@@ -456,6 +456,87 @@ function getIconSvg(name: string, iconId: string) {
     );
   }
 
+  if (normalized.includes('tableau')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2v5M9.5 4.5h5" stroke="#E97627" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M12 17v5M9.5 19.5h5" stroke="#1F4E79" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M4.5 9.5v5M2 12h5" stroke="#5C8FA1" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M19.5 9.5v5M17 12h5" stroke="#C72037" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M12 8.5v7M8.5 12h7" stroke="#E97627" strokeWidth="2.1" strokeLinecap="round"/>
+        <path d="M6.5 5v3M5 6.5h3" stroke="#59879B" strokeWidth="1.4" strokeLinecap="round"/>
+        <path d="M17.5 5v3M16 6.5h3" stroke="#EB912C" strokeWidth="1.4" strokeLinecap="round"/>
+        <path d="M6.5 16v3M5 17.5h3" stroke="#5B6591" strokeWidth="1.4" strokeLinecap="round"/>
+        <path d="M17.5 16v3M16 17.5h3" stroke="#5C8FA1" strokeWidth="1.4" strokeLinecap="round"/>
+      </svg>
+    );
+  }
+
+  if (normalized.includes('google ads')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M3.5 17.5L9.8 5.2a2.2 2.2 0 013.9 2L7.4 19.5a2.2 2.2 0 01-3.9-2z" fill="#FBBC04"/>
+        <path d="M14.2 5.2l6.3 12.3a2.2 2.2 0 01-3.9 2L10.3 7.2a2.2 2.2 0 013.9-2z" fill="#4285F4"/>
+        <circle cx="5.5" cy="18.2" r="2.4" fill="#34A853"/>
+      </svg>
+    );
+  }
+
+  if (normalized.includes('meta')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M7.2 7.5C4.8 7.5 3 9.8 3 12.8c0 2.5 1.3 4.2 3.1 4.2 1.6 0 2.8-1.1 4.3-3.5l1.6-2.6 1.6 2.6c1.5 2.4 2.7 3.5 4.3 3.5 1.8 0 3.1-1.7 3.1-4.2 0-3-1.8-5.3-4.2-5.3-1.7 0-3 1.1-4.8 3.8C10.2 8.6 8.9 7.5 7.2 7.5z"
+          stroke="#0081FB"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (normalized.includes('analytics') || normalized.includes('ga4')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="16" y="3" width="4" height="18" rx="2" fill="#F9AB00"/>
+        <rect x="10" y="9" width="4" height="12" rx="2" fill="#E37400"/>
+        <circle cx="6" cy="18.5" r="2.5" fill="#E37400"/>
+      </svg>
+    );
+  }
+
+  if (normalized.includes('tag manager') || normalized.includes('gtm')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L3.5 10.5l4.2 4.2L16.2 6.2 12 2z" fill="#8AB4F8"/>
+        <path d="M12 22l8.5-8.5-4.2-4.2L7.8 17.8 12 22z" fill="#4285F4"/>
+        <path d="M7.7 14.7L3.5 10.5 7.7 6.3l4.2 4.2-4.2 4.2z" fill="#246FDB"/>
+        <circle cx="12" cy="18" r="2.2" fill="#8AB4F8"/>
+      </svg>
+    );
+  }
+
+  if (normalized.includes('looker')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="10" cy="7" r="3" stroke="#4285F4" strokeWidth="2.2"/>
+        <circle cx="16.5" cy="13.5" r="4.5" stroke="#1A73E8" strokeWidth="2.2"/>
+        <circle cx="7" cy="15.5" r="2.5" stroke="#34A853" strokeWidth="2.2"/>
+      </svg>
+    );
+  }
+
+  if (normalized.includes('semrush')) {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9.5" fill="#FF642D"/>
+        <path d="M7.5 12.5c2-3 6.5-3.5 9.5-.5-1.5 2.5-5.5 3.5-9.5.5z" fill="#FFF"/>
+        <circle cx="14.5" cy="11.5" r="1.2" fill="#FF642D"/>
+      </svg>
+    );
+  }
+
   if (normalized.includes('webhook') || normalized.includes('api')) {
     return (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
