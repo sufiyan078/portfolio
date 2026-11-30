@@ -8,7 +8,7 @@ interface IridescenceBgProps {
   mouseReact?: boolean;
 }
 
-const VERTEX_SHADER = /* glsl */ `
+export const IRIDESCENCE_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -16,7 +16,7 @@ const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
-const FRAGMENT_SHADER = /* glsl */ `
+export const IRIDESCENCE_FRAGMENT_SHADER = /* glsl */ `
   precision highp float;
 
   uniform float uTime;
@@ -25,6 +25,7 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform vec2 uMouse;
   uniform float uAmplitude;
   uniform float uSpeed;
+  uniform float uRedBias;
 
   varying vec2 vUv;
 
@@ -53,6 +54,7 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 c5 = vec3(0.557, 0.082, 0.137); // #8E1523
 
     float phase = 0.5 + 0.5 * sin(t.r * 3.14159 + t.g * 2.1 - t.b * 1.7);
+    phase = clamp(phase + uRedBias * (1.0 - phase), 0.0, 1.0);
     vec3 palette = c0;
     palette = mix(palette, c1, smoothstep(0.00, 0.20, phase));
     palette = mix(palette, c2, smoothstep(0.20, 0.40, phase));
@@ -90,8 +92,8 @@ export function IridescenceBg({
 
     const geometry = new THREE.PlaneGeometry(2, 2);
     const material = new THREE.ShaderMaterial({
-      vertexShader: VERTEX_SHADER,
-      fragmentShader: FRAGMENT_SHADER,
+      vertexShader: IRIDESCENCE_VERTEX_SHADER,
+      fragmentShader: IRIDESCENCE_FRAGMENT_SHADER,
       uniforms: {
         uTime: { value: 0 },
         uColor: { value: new THREE.Vector3(color[0], color[1], color[2]) },
@@ -105,6 +107,7 @@ export function IridescenceBg({
         uMouse: { value: new THREE.Vector2(0.5, 0.5) },
         uAmplitude: { value: amplitude },
         uSpeed: { value: speed },
+        uRedBias: { value: 0.0 },
       },
       depthTest: false,
       depthWrite: false,

@@ -119,7 +119,7 @@ em {
 
 .identity-mark {
   font-size: 36px;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: -.12em;
   color: var(--accent);
   padding-right: 5px;
@@ -127,7 +127,7 @@ em {
 
 .identity-name {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1.25;
 }
@@ -136,7 +136,7 @@ em {
   display: block;
   font-family: var(--font-label);
   font-size: 9.5px;
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: .07em;
   margin-top: 4px;
 }
@@ -7231,7 +7231,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   z-index: 99999;
   display: grid;
   place-items: center;
-  background: #111214;
+  background: #000000;
   padding-inline: var(--gutter);
   overflow: hidden;
   cursor: pointer;
@@ -7423,15 +7423,30 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 }
 
 .intro-loader-word--base {
-  color: #1D3340;
+  color: #232B3B;
 }
 
 .intro-loader-word--fill {
   position: absolute;
   inset: 0;
-  color: #FAAE62;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   clip-path: inset(var(--empty, 100%) -4% -35% -4%);
   will-change: clip-path;
+}
+
+.intro-loader-wave-canvas {
+  position: absolute;
+  inset: -35% -4%;
+  width: 108%;
+  height: 170%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-loader-word--fill .intro-loader-char {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .intro-loader-char {
@@ -8496,7 +8511,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 
 /* ── Preloader 3D Particle Sculpture & Elevated Contrast ────────────────── */
 .intro-loader {
-  background: #111214;
+  background: #000000;
 }
 
 .intro-loader-particles {
@@ -8524,7 +8539,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
 }
 
 .intro-loader-mark {
-  text-shadow: 0 4px 28px rgba(12, 14, 19, 0.85);
+  text-shadow: none;
 }
 
 .intro-loader-word--base {
