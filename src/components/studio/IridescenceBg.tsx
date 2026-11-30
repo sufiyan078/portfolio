@@ -45,14 +45,20 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 wave = cos(col * cos(vec3(d, a, 2.5)) * 0.5 + 0.5);
     vec3 t = smoothstep(0.54, 1.0, wave);
 
-    vec3 cream = vec3(0.95, 0.89, 0.82);
-    vec3 orange = vec3(0.92, 0.46, 0.16);
-    vec3 softBrown = vec3(0.56, 0.36, 0.24);
-    vec3 apricot = vec3(0.98, 0.74, 0.50);
+    vec3 c0 = vec3(1.000, 1.000, 1.000); // white
+    vec3 c1 = vec3(1.000, 0.937, 0.824); // #FFEFD2
+    vec3 c2 = vec3(0.651, 0.784, 0.886); // #A6C8E2
+    vec3 c3 = vec3(0.298, 0.804, 0.600); // #4CCD99
+    vec3 c4 = vec3(1.000, 0.533, 0.510); // #FF8882
+    vec3 c5 = vec3(0.557, 0.082, 0.137); // #8E1523
 
-    vec3 palette = mix(cream, orange, t.r * 0.78);
-    palette = mix(palette, softBrown, t.b * 0.65);
-    palette = mix(palette, apricot, t.g * 0.45);
+    float phase = 0.5 + 0.5 * sin(t.r * 3.14159 + t.g * 2.1 - t.b * 1.7);
+    vec3 palette = c0;
+    palette = mix(palette, c1, smoothstep(0.00, 0.20, phase));
+    palette = mix(palette, c2, smoothstep(0.20, 0.40, phase));
+    palette = mix(palette, c3, smoothstep(0.40, 0.60, phase));
+    palette = mix(palette, c4, smoothstep(0.60, 0.80, phase));
+    palette = mix(palette, c5, smoothstep(0.80, 1.00, phase));
 
     gl_FragColor = vec4(palette * uColor, 1.0);
   }

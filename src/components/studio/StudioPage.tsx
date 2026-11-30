@@ -304,18 +304,32 @@ export function StudioPage() {
         const w = headerEl.offsetWidth;
         const h = headerEl.offsetHeight;
         const tabW = wordmarkEl.offsetWidth;
+        const tabH = wordmarkEl.offsetHeight;
         const br = mobile ? 14 : 24;
         const r = mobile ? 14 : 22;
-        if (w > tabW + r && h > topY + r) {
-          const d = [
-            `M ${Math.max(0, tabW - br)} ${h}`,
-            `Q ${tabW} ${h} ${tabW} ${h - br}`,
-            `L ${tabW} ${topY + r}`,
-            `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
-            `L ${w} ${topY}`,
-            `L ${w} ${h}`,
-            'Z',
-          ].join(' ');
+        if (w > tabW + r && h > topY + r && tabH > topY + r) {
+          const isTwoRow = tabH < h - 2;
+          const d = isTwoRow
+            ? [
+                `M 0 ${tabH}`,
+                `L ${Math.max(0, tabW - br)} ${tabH}`,
+                `Q ${tabW} ${tabH} ${tabW} ${tabH - br}`,
+                `L ${tabW} ${topY + r}`,
+                `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
+                `L ${w} ${topY}`,
+                `L ${w} ${h}`,
+                `L 0 ${h}`,
+                'Z',
+              ].join(' ')
+            : [
+                `M ${Math.max(0, tabW - br)} ${h}`,
+                `Q ${tabW} ${h} ${tabW} ${h - br}`,
+                `L ${tabW} ${topY + r}`,
+                `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
+                `L ${w} ${topY}`,
+                `L ${w} ${h}`,
+                'Z',
+              ].join(' ');
           const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="#0C1E29"/></svg>`;
           headerEl.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
           headerEl.style.backgroundRepeat = 'no-repeat';
