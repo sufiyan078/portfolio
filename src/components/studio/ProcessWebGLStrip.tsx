@@ -50,22 +50,18 @@ function createCardTexture(step: ProcessStepItem): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  // Card background gradient (rich indigo so card reads crisply against #050A30)
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#13225E');
-  grad.addColorStop(1, '#0B153F');
-  ctx.fillStyle = grad;
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle dark midnight-velvet scrim behind the typography so white text stays razor-sharp over silk folds
+  const scrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.65);
+  scrim.addColorStop(0, 'rgba(3, 7, 28, 0.56)');
+  scrim.addColorStop(0.65, 'rgba(3, 7, 28, 0.32)');
+  scrim.addColorStop(1, 'rgba(3, 7, 28, 0.08)');
+  ctx.fillStyle = scrim;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle top-to-bottom sheen
-  const sheen = ctx.createRadialGradient(w * 0.25, h * 0.15, 20, w * 0.4, h * 0.4, w * 0.9);
-  sheen.addColorStop(0, 'rgba(202, 232, 232, 0.11)');
-  sheen.addColorStop(1, 'rgba(5, 10, 48, 0)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, w, h);
-
-  // Crisp border (sharp 90-deg corners like pivenilya.com)
-  ctx.strokeStyle = 'rgba(202, 232, 232, 0.34)';
+  // Crisp velvet-edge border
+  ctx.strokeStyle = 'rgba(166, 206, 255, 0.48)';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
 
@@ -157,19 +153,79 @@ const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uMap;
   uniform float uAberration;
   uniform float uDim;
+  uniform float uVariant;
   varying vec2 vUv;
   varying float vWorldX;
 
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  // Multi-octave crushed velvet fabric fold field
+  float velvetFold(vec2 p, float seed) {
+    vec2 q = vec2(
+      valueNoise(p * 2.2 + seed),
+      valueNoise(p * 2.4 - seed * 1.3 + 4.1)
+    );
+    vec2 r = vec2(
+      valueNoise((p + q * 0.9) * 3.1 + 1.7),
+      valueNoise((p - q * 0.8) * 3.4 - 2.3)
+    );
+    float folds = sin(p.x * 4.5 + r.x * 5.2 - p.y * 3.2) * 0.5 + 0.5;
+    float mottle = valueNoise(p * 5.5 + r * 2.1);
+    return mix(folds, mottle, 0.45);
+  }
+
   void main() {
-    // Only apply subtle RGB fringe on far outer peeking cards, never on center/adjacent readable cards
+    vec2 aspectUv = vec2(vUv.x * 1.65, vUv.y);
+    float seed = uVariant * 2.17;
+    float eps = 0.008;
+
+    float f0 = velvetFold(aspectUv, seed);
+    float fx = velvetFold(aspectUv + vec2(eps, 0.0), seed);
+    float fy = velvetFold(aspectUv + vec2(0.0, eps), seed);
+
+    vec3 N = normalize(vec3((f0 - fx) * 10.0, (f0 - fy) * 10.0, 1.0));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 L = normalize(vec3(-0.45, 0.72, 0.52));
+
+    // Velvet characteristic grazing-angle sheen (brightens angled fabric nap)
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 1.45);
+    float diffuse = max(dot(N, L), 0.0);
+    float ridge = smoothstep(0.45, 0.92, f0) * (0.45 + 0.55 * fresnel);
+
+    // Rich crushed velvet blue palette (midnight shadow -> royal sapphire -> electric cobalt sheen)
+    vec3 shadowVelvet = vec3(0.015, 0.03, 0.12);
+    vec3 deepRoyal = vec3(0.05, 0.14, 0.46);
+    vec3 cobaltSilk = vec3(0.14, 0.36, 0.84);
+    vec3 highlightNap = vec3(0.42, 0.68, 0.98);
+
+    vec3 velvet = mix(shadowVelvet, deepRoyal, smoothstep(0.15, 0.62, diffuse * 0.65 + f0 * 0.45));
+    velvet = mix(velvet, cobaltSilk, smoothstep(0.32, 0.78, ridge + fresnel * 0.5));
+    velvet = mix(velvet, highlightNap, smoothstep(0.72, 1.0, ridge + fresnel * 0.4) * 0.72);
+
+    // Composite crisp typography overlay with subtle RGB fringe only on far outer peeking cards
     float edge = clamp((abs(vWorldX) - 3.2) * 0.35, 0.0, 1.0);
     float shift = edge * edge * uAberration;
-
     float r = texture2D(uMap, vec2(clamp(vUv.x + shift, 0.0, 1.0), vUv.y)).r;
     float g = texture2D(uMap, vUv).g;
     float b = texture2D(uMap, vec2(clamp(vUv.x - shift, 0.0, 1.0), vUv.y)).b;
+    float a = texture2D(uMap, vUv).a;
 
-    vec3 col = vec3(r, g, b) * uDim;
+    vec3 col = mix(velvet, vec3(r, g, b), a) * uDim;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -229,6 +285,7 @@ export function ProcessWebGLStrip({
           uFlatZone: { value: 1.55 },
           uAberration: { value: 0.005 },
           uDim: { value: 1.0 },
+          uVariant: { value: idx },
         },
         transparent: false,
       });

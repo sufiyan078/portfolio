@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PreloaderParticles3D } from './PreloaderParticles3D';
 
 const NAME_WORDMARK = 'Sufiyan Ahmed';
 const DOMAIN_WORDMARK = 'sufiyanahmed.com';
@@ -164,6 +165,7 @@ export function IntroPreloader() {
       aria-label="Loading portfolio"
       onClick={handleClickSkip}
     >
+      <PreloaderParticles3D />
       <div ref={markRef} className="intro-loader-mark notranslate" translate="no" aria-hidden="true">
         <div className="intro-loader-phrase intro-loader-phrase--name">
           <span className="intro-loader-word intro-loader-word--base">

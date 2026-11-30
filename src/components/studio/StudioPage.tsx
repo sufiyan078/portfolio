@@ -214,10 +214,11 @@ export function StudioPage() {
       <section id="top" className="studio-hero">
         <div className="hero-layout"><div className="hero-copy"><span className="hero-kicker">THOUGHTFULLY ENGINEERED.</span><h1><LiquidTextMorph statements={['Complexity,<br/>meet <em>clarity.</em>', 'Ambition,<br/>meet <em>momentum.</em>', 'Ideas,<br/>meet <em>execution.</em>']} /></h1><p className="hero-bio">I’m Sufiyan Ahmed, a full-stack engineer building web applications,<br className="hero-bio-break" /> data systems and AI tools that make business work better.</p><div className="hero-actions"><a className="button" href="#work">View selected work <span>↓</span></a></div></div></div>
       </section>
-      <section className="studio-manifesto section-pad" aria-label="Engineering approach"><div className="section-pill-wrap"><span className="section-pill">Philosophy</span></div><p>Make the complex<br/><span className="manifesto-outline">understandable.</span><br/>Make the useful <em>beautiful.</em></p><div className="manifesto-bottom"><span>Data → insight. Ideas → products.</span><p>I connect thoughtful interfaces with the engineering beneath them. So your software doesn’t just work. It makes work better.</p></div></section>
       <section id="work" className="selected-work section-pad">
-        <div className="section-marker">
-          <span className="section-pill">Selected Work</span>
+        <div className="section-marker work-section-marker">
+          <div className="work-marker-tab">
+            <span className="section-pill">Selected Work</span>
+          </div>
         </div>
         <div className="section-heading work-heading">
           <h2>Proof, in<br/><em>practice.</em></h2>
@@ -252,6 +253,12 @@ export function StudioPage() {
               document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
             }}
           />
+        </div>
+
+        <div className="studio-manifesto" aria-label="Engineering approach">
+          <div className="section-pill-wrap"><span className="section-pill">Philosophy</span></div>
+          <p>Make the complex<br/><span className="manifesto-outline">understandable.</span><br/>Make the useful <em>beautiful.</em></p>
+          <div className="manifesto-bottom"><span>Data → insight. Ideas → products.</span><p>I connect thoughtful interfaces with the engineering beneath them. So your software doesn’t just work. It makes work better.</p></div>
         </div>
       </section>
       <section id="services" className="studio-services section-pad">

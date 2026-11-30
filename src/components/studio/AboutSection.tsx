@@ -4,6 +4,7 @@ import { INVENTORY_CATEGORIES } from '../../data/inventory';
 import { ArrowGlyph } from './ArrowGlyph';
 import { TechIconsRow } from './TechIconsRow';
 import { AboutWhyWebGLStrip, type WhyMeCardItem } from './AboutWhyWebGLStrip';
+import { AboutDesktopLiquidMetal } from './AboutDesktopLiquidMetal';
 
 const WHY_ME_PILLARS: WhyMeCardItem[] = [
   {
@@ -58,8 +59,12 @@ export function AboutSection() {
     typeof window !== 'undefined' ? window.innerWidth <= 760 : false
   );
   const [activeWhyIdx, setActiveWhyIdx] = useState(0);
+  const [hoveredCardIdx, setHoveredCardIdx] = useState<number | null>(null);
 
   const artRef = useRef<HTMLDivElement>(null);
+  const desktopCardsRef = useRef<HTMLDivElement>(null);
+  const techPanelRef = useRef<HTMLDivElement>(null);
+  const [techHovered, setTechHovered] = useState(false);
   const whyTrackRef = useRef<HTMLDivElement>(null);
   const whyScrollRef = useRef<number>(0);
 
@@ -130,15 +135,19 @@ export function AboutSection() {
     el.style.setProperty('--ring-y', '0px');
   };
 
-  const activeCategory =
-    INVENTORY_CATEGORIES.find((c) => c.id === activeTechId) ??
-    INVENTORY_CATEGORIES[0];
+  const activeTechIndex = Math.max(
+    0,
+    INVENTORY_CATEGORIES.findIndex((c) => c.id === activeTechId)
+  );
+  const activeCategory = INVENTORY_CATEGORIES[activeTechIndex] ?? INVENTORY_CATEGORIES[0];
   const activeWhy = WHY_ME_PILLARS[activeWhyIdx] ?? WHY_ME_PILLARS[0];
 
   return (
     <section id="about" className="studio-about section-pad">
-      <div className="section-marker">
-        <span className="section-pill">About Me</span>
+      <div className="section-marker about-section-marker">
+        <div className="about-marker-tab">
+          <span className="section-pill">About Me</span>
+        </div>
         <span className="notranslate" translate="no">
           SUFIYAN AHMED · FULL STACK ENGINEER
         </span>
@@ -189,9 +198,18 @@ export function AboutSection() {
 
           {!isMobile && (
             <div className="about-why-block">
-              <div className="about-principles-cards">
-                {WHY_ME_PILLARS.map((item) => (
-                  <div key={item.num} className="about-principle-card">
+              <div ref={desktopCardsRef} className="about-principles-cards">
+                <AboutDesktopLiquidMetal
+                  cardsContainerRef={desktopCardsRef}
+                  hoveredIndex={hoveredCardIdx}
+                />
+                {WHY_ME_PILLARS.map((item, idx) => (
+                  <div
+                    key={item.num}
+                    className="about-principle-card"
+                    onMouseEnter={() => setHoveredCardIdx(idx)}
+                    onMouseLeave={() => setHoveredCardIdx(null)}
+                  >
                     <div className="about-principle-card-header">
                       <span className="about-principle-card-num">{item.num}</span>
                       <h3 className="about-principle-card-title">{item.title}</h3>
@@ -268,22 +286,37 @@ export function AboutSection() {
             })}
           </div>
 
-          <div key={activeCategory.id} className="technology-panel" role="tabpanel">
-            <div className="technology-panel-head">
-              <h4>{activeCategory.name}</h4>
-              <p>{activeCategory.description}</p>
-            </div>
-            <div className="technology-group-drawer">
-              <TechIconsRow items={activeCategory.techList} />
-            </div>
-            <div className="technology-used-in">
-              <span className="technology-used-label">APPLIED IN</span>
-              <div className="technology-used-tags">
-                {activeCategory.projectsUsed.map((proj) => (
-                  <span key={proj} className="technology-used-tag">
-                    {proj}
-                  </span>
-                ))}
+          <div
+            ref={techPanelRef}
+            className="technology-panel"
+            role="tabpanel"
+            onMouseEnter={() => setTechHovered(true)}
+            onMouseLeave={() => setTechHovered(false)}
+          >
+            <AboutDesktopLiquidMetal
+              cardsContainerRef={techPanelRef}
+              selector={null}
+              hoveredIndex={techHovered ? 0 : null}
+              variantOffset={activeTechIndex + 6}
+              borderRadius={14}
+            />
+            <div key={activeCategory.id} className="technology-panel-inner">
+              <div className="technology-panel-head">
+                <h4>{activeCategory.name}</h4>
+                <p>{activeCategory.description}</p>
+              </div>
+              <div className="technology-group-drawer">
+                <TechIconsRow items={activeCategory.techList} />
+              </div>
+              <div className="technology-used-in">
+                <span className="technology-used-label">APPLIED IN</span>
+                <div className="technology-used-tags">
+                  {activeCategory.projectsUsed.map((proj) => (
+                    <span key={proj} className="technology-used-tag">
+                      {proj}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

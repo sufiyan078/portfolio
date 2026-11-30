@@ -44,7 +44,7 @@ function wrapText(
   return currY;
 }
 
-function createWhyCardTexture(item: WhyMeCardItem): THREE.CanvasTexture {
+function createWhyCardOverlayTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   const w = 1024;
   const h = 620;
   const canvas = document.createElement('canvas');
@@ -52,33 +52,31 @@ function createWhyCardTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  // Crisp warm alabaster card palette complementing #F2EFE7 paper, #8B004A burgundy & #0C1E29 ink
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#FFFFFF');
-  grad.addColorStop(0.6, '#FAF6EE');
-  grad.addColorStop(1, '#F1E9DA');
-  ctx.fillStyle = grad;
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle dark obsidian scrim over the text zone so crisp white & gold typography stays razor-sharp
+  const textScrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.62);
+  textScrim.addColorStop(0, 'rgba(6, 9, 15, 0.74)');
+  textScrim.addColorStop(0.65, 'rgba(6, 9, 15, 0.46)');
+  textScrim.addColorStop(1, 'rgba(6, 9, 15, 0.12)');
+  ctx.fillStyle = textScrim;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle top-right warm burgundy radial tint
-  const rad = ctx.createRadialGradient(w * 0.88, h * 0.12, 10, w * 0.88, h * 0.12, 360);
-  rad.addColorStop(0, 'rgba(139, 0, 74, 0.06)');
-  rad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Outer hairline border
-  ctx.strokeStyle = 'rgba(12, 30, 41, 0.22)';
+  // Crisp metallic chrome edge frame
+  ctx.strokeStyle = 'rgba(226, 236, 248, 0.52)';
   ctx.lineWidth = 3;
   ctx.strokeRect(1.5, 1.5, w - 3, h - 3);
 
-  // Solid burgundy step number pill (#8B004A with crisp #FFFFFF text)
-  ctx.fillStyle = '#8B004A';
+  // Step number pill (molten gold accent on dark obsidian)
+  ctx.fillStyle = 'rgba(250, 174, 98, 0.16)';
+  ctx.strokeStyle = 'rgba(250, 174, 98, 0.65)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.roundRect(56, 54, 86, 46, 12);
   ctx.fill();
+  ctx.stroke();
 
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FAAE62';
   ctx.font = '700 28px "JetBrains Mono", "Courier New", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -87,35 +85,43 @@ function createWhyCardTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   ctx.textBaseline = 'alphabetic';
 
   // Top-right tag label
-  ctx.fillStyle = '#8B004A';
+  ctx.fillStyle = '#DCE6F2';
   ctx.font = '700 19px "JetBrains Mono", "Courier New", monospace';
   ctx.textAlign = 'right';
   ctx.fillText(item.tag.toUpperCase(), w - 56, 84);
   ctx.textAlign = 'left';
 
-  // Main headline (#0C1E29)
-  ctx.fillStyle = '#0C1E29';
+  // Crisp shadow for razor-sharp readability over chrome highlights
+  ctx.shadowColor = 'rgba(3, 5, 10, 0.85)';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
+
+  // Main headline
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 46px "Space Grotesk", system-ui, -apple-system, sans-serif';
   const afterTitleY = wrapText(ctx, item.title, 56, 204, w - 112, 56);
 
-  // Body description (#3A2B32) with clean breathing room below headline
-  ctx.fillStyle = '#3A2B32';
+  // Body description with clean breathing room below headline
+  ctx.fillStyle = '#E4ECF5';
   ctx.font = '400 29px "Space Grotesk", system-ui, -apple-system, sans-serif';
   wrapText(ctx, item.text, 56, afterTitleY + 38, w - 112, 44);
 
+  ctx.shadowOffsetY = 0;
+
   // Bottom divider & proof row
-  ctx.strokeStyle = 'rgba(12, 30, 41, 0.14)';
+  ctx.strokeStyle = 'rgba(220, 232, 246, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(56, h - 98);
   ctx.lineTo(w - 56, h - 98);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(12, 30, 41, 0.56)';
+  ctx.fillStyle = 'rgba(214, 226, 240, 0.72)';
   ctx.font = '700 17px "JetBrains Mono", "Courier New", monospace';
   ctx.fillText('STACK & FOCUS', 56, h - 50);
 
-  ctx.fillStyle = '#0C1E29';
+  ctx.fillStyle = '#FAAE62';
   ctx.font = '600 22px "Space Grotesk", system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(item.proof, w - 56, h - 48);
@@ -152,20 +158,71 @@ const VERTEX_SHADER = /* glsl */ `
 
 const FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uMap;
-  uniform float uAberration;
   uniform float uDim;
+  uniform float uTime;
+  uniform float uVariant;
   varying vec2 vUv;
   varying float vWorldX;
 
+  // Domain-warped height field for crisp, sculpted molten chrome folds
+  float metalHeight(vec2 p, float t, float seed) {
+    vec2 q = vec2(
+      sin(p.x * 2.1 + p.y * 1.4 + t * 0.35 + seed),
+      cos(p.y * 2.3 - p.x * 1.3 - t * 0.28 + seed * 1.7)
+    );
+    vec2 r = vec2(
+      sin((p.x + q.x * 0.85) * 2.8 - p.y * 1.6 + t * 0.22),
+      cos((p.y + q.y * 0.85) * 2.6 + p.x * 1.5 - t * 0.19)
+    );
+    return sin(p.x * 1.8 + r.x * 1.9) * 0.55 + cos(p.y * 2.0 - r.y * 1.7) * 0.45;
+  }
+
   void main() {
-    float edge = clamp((abs(vWorldX) - 3.2) * 0.35, 0.0, 1.0);
-    float shift = edge * edge * uAberration;
+    vec2 aspectUv = vec2(vUv.x * 1.65, vUv.y);
+    float seed = uVariant * 1.37;
+    float eps = 0.004;
 
-    float r = texture2D(uMap, vec2(clamp(vUv.x + shift, 0.0, 1.0), vUv.y)).r;
-    float g = texture2D(uMap, vUv).g;
-    float b = texture2D(uMap, vec2(clamp(vUv.x - shift, 0.0, 1.0), vUv.y)).b;
+    float h0 = metalHeight(aspectUv, uTime, seed);
+    float hx = metalHeight(aspectUv + vec2(eps, 0.0), uTime, seed);
+    float hy = metalHeight(aspectUv + vec2(0.0, eps), uTime, seed);
 
-    vec3 col = vec3(r, g, b) * uDim;
+    // Steep normal for sharp, glassy chrome reflections (zero blur)
+    vec3 N = normalize(vec3((h0 - hx) * 18.0, (h0 - hy) * 18.0, 1.0));
+    vec3 V = vec3(0.0, 0.0, 1.0);
+    vec3 R = reflect(-V, N);
+
+    // Obsidian-to-chrome reflection bands (native to #0E131A obsidian About Me section)
+    float env = R.x * 0.65 + R.y * 0.55 + h0 * 0.28;
+    float band1 = smoothstep(-0.45, 0.08, env);
+    float band2 = smoothstep(0.06, 0.42, env);
+    float crest = smoothstep(0.42, 0.68, env);
+
+    vec3 obsidian = vec3(0.03, 0.04, 0.07);
+    vec3 steelBlue = vec3(0.24, 0.34, 0.46);
+    vec3 silver = vec3(0.76, 0.83, 0.90);
+    vec3 highlight = vec3(1.0, 1.0, 1.0);
+
+    vec3 metal = mix(obsidian, steelBlue, band1);
+    metal = mix(metal, silver, band2);
+    metal = mix(metal, highlight, crest);
+
+    // Subtle molten gold & icy-cyan Fresnel rim along steep liquid folds
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+    float prismPhase = env * 4.5 + uVariant * 0.9;
+    vec3 goldTint = vec3(0.98, 0.68, 0.38);
+    vec3 iceTint = vec3(0.45, 0.78, 0.98);
+    vec3 accentRim = mix(iceTint, goldTint, 0.5 + 0.5 * sin(prismPhase));
+    metal += accentRim * fresnel * 0.34;
+
+    // Sharp directional specular glint
+    vec3 L = normalize(vec3(0.45, 0.65, 0.6));
+    float spec = pow(max(dot(R, L), 0.0), 28.0);
+    metal += vec3(0.95, 0.97, 1.0) * spec * 0.55;
+
+    // Composite razor-sharp text & UI overlay on top of the liquid metal
+    vec4 overlay = texture2D(uMap, vUv);
+    vec3 col = mix(metal, overlay.rgb, overlay.a) * uDim;
+
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -209,7 +266,7 @@ export function AboutWhyWebGLStrip({
 
     const geometry = new THREE.PlaneGeometry(cardWidth, cardHeight, 32, 18);
     const textures = items.map((item) => {
-      const tex = createWhyCardTexture(item);
+      const tex = createWhyCardOverlayTexture(item);
       tex.anisotropy = Math.min(8, maxAniso);
       return tex;
     });
@@ -223,8 +280,9 @@ export function AboutWhyWebGLStrip({
           uCardX: { value: -idx * stride },
           uCurveStrength: { value: 3.4 },
           uFlatZone: { value: 1.1 },
-          uAberration: { value: 0.005 },
           uDim: { value: 1.0 },
+          uTime: { value: 0.0 },
+          uVariant: { value: idx },
         },
         transparent: false,
       });
@@ -288,12 +346,14 @@ export function AboutWhyWebGLStrip({
         onActiveChange(nearest);
       }
 
+      const t = performance.now() * 0.001;
       meshes.forEach((mesh, idx) => {
         // Left-to-right movement: upcoming cards wait on the left (-x) and glide right as scroll increases
         const worldX = (smoothPos - idx) * stride;
         mesh.position.x = worldX;
         const mat = mesh.material as THREE.ShaderMaterial;
         mat.uniforms.uCardX.value = worldX;
+        mat.uniforms.uTime.value = t;
         mat.uniforms.uDim.value = Math.max(0.75, 1.0 - Math.abs(idx - smoothPos) * 0.1);
       });
 
