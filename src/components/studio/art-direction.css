@@ -8623,3 +8623,69 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
     transform: scaleX(1) !important;
   }
 }
+
+/* ── Fixed React Bits Iridescence Background Behind All Slides ──────────── */
+.studio-iridescence-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.studio-iridescence-bg canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+html,
+body,
+.studio-process-cylinder-track {
+  background: transparent !important;
+}
+
+#main,
+.studio-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.work-marker-tab,
+.services-marker-tab,
+.process-marker-tab,
+.about-marker-tab,
+.contact-marker-tab {
+  background: transparent !important;
+}
+
+.selected-work::before,
+.selected-work::after,
+.studio-services::before,
+.studio-services::after,
+.studio-process-cylinder::before,
+.studio-process-cylinder::after,
+.studio-about::before,
+.studio-about::after,
+.studio-contact::before,
+.studio-contact::after,
+.work-marker-tab::before,
+.work-marker-tab::after,
+.services-marker-tab::before,
+.services-marker-tab::after,
+.process-marker-tab::before,
+.process-marker-tab::after,
+.about-marker-tab::before,
+.about-marker-tab::after,
+.contact-marker-tab::before,
+.contact-marker-tab::after {
+  display: none !important;
+}
+
+.selected-work,
+.studio-services,
+.studio-process-cylinder,
+.studio-about,
+.studio-contact {
+  background-color: transparent !important;
+  clip-path: none !important;
+}

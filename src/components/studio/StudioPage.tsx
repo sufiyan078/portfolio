@@ -9,6 +9,7 @@ import { TechIconsRow } from './TechIconsRow';
 import { FloatingNavBar } from './FloatingNavBar';
 import { HeaderClock, HeaderLang } from './HeaderMeta';
 import { WorkFolderAccordion } from './WorkFolderAccordion';
+import { IridescenceBg } from './IridescenceBg';
 const CaseStudy = lazy(() => import('./CaseStudy'));
 const baseTitle = 'Sufiyan Ahmed — Independent Engineer · Web, Data & AI';
 const services = [
@@ -245,7 +246,77 @@ export function StudioPage() {
     elements.forEach(element=>observer.observe(element));
     return ()=>observer.disconnect();
   },[]);
+
+  useEffect(() => {
+    const pairs: Array<[string, string, number, string]> = [
+      ['.selected-work', '.work-marker-tab', 16, '#CAE8E8'],
+      ['.studio-services', '.services-marker-tab', 16, '#FFFBD4'],
+      ['.studio-process-cylinder', '.process-marker-tab', 16, '#050A30'],
+      ['.studio-about', '.about-marker-tab', 16, '#0E131A'],
+      ['.studio-contact', '.contact-marker-tab', 0, '#48252F'],
+    ];
+
+    const updateFolderBgs = () => {
+      const mobile = window.innerWidth <= 760;
+      const topY = mobile ? 7 : 9;
+      const tabR = mobile ? 14 : 22;
+      const cr = mobile ? 12 : 16;
+
+      for (const [secSel, tabSel, desktopBr, fill] of pairs) {
+        const sec = document.querySelector<HTMLElement>(secSel);
+        const tab = sec?.querySelector<HTMLElement>(tabSel);
+        if (!sec || !tab) continue;
+
+        const w = sec.offsetWidth;
+        const h = sec.offsetHeight;
+        const tabW = tab.offsetWidth;
+        const tabH = tab.offsetHeight;
+        const br = desktopBr === 0 ? 0 : cr;
+
+        if (w <= 0 || h <= tabH + cr || tabW <= tabR) continue;
+
+        const bottomPart =
+          br > 0
+            ? `L ${w} ${h - br} Q ${w} ${h} ${w - br} ${h} L ${br} ${h} Q 0 ${h} 0 ${h - br} Z`
+            : `L ${w} ${h} L 0 ${h} Z`;
+
+        const d = [
+          `M 0 ${tabH + cr}`,
+          `Q 0 ${tabH} ${cr} ${tabH}`,
+          `L ${tabW - tabR} ${tabH}`,
+          `Q ${tabW} ${tabH} ${tabW} ${tabH - tabR}`,
+          `L ${tabW} ${topY + tabR}`,
+          `Q ${tabW} ${topY} ${tabW + tabR} ${topY}`,
+          `L ${w - cr} ${topY}`,
+          `Q ${w} ${topY} ${w} ${topY + cr}`,
+          bottomPart,
+        ].join(' ');
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="${fill}"/></svg>`;
+        sec.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+        sec.style.backgroundRepeat = 'no-repeat';
+        sec.style.backgroundSize = '100% 100%';
+      }
+    };
+
+    const ro = new ResizeObserver(updateFolderBgs);
+    for (const [secSel, tabSel] of pairs) {
+      const sec = document.querySelector<HTMLElement>(secSel);
+      const tab = sec?.querySelector<HTMLElement>(tabSel);
+      if (sec) ro.observe(sec);
+      if (tab) ro.observe(tab);
+    }
+
+    updateFolderBgs();
+    window.addEventListener('resize', updateFolderBgs, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateFolderBgs);
+    };
+  }, [isWorkExpanded, openService]);
+
   return <>
+    <IridescenceBg color={[0.92, 0.94, 0.98]} speed={0.65} amplitude={0.1} mouseReact />
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="studio-header" ref={header}>
       <a className="wordmark notranslate" translate="no" href="#top" aria-label="Sufiyan Ahmed home">
