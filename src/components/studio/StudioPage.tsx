@@ -297,6 +297,31 @@ export function StudioPage() {
         sec.style.backgroundRepeat = 'no-repeat';
         sec.style.backgroundSize = '100% 100%';
       }
+
+      const headerEl = document.querySelector<HTMLElement>('.studio-header');
+      const wordmarkEl = headerEl?.querySelector<HTMLElement>('.wordmark');
+      if (headerEl && wordmarkEl) {
+        const w = headerEl.offsetWidth;
+        const h = headerEl.offsetHeight;
+        const tabW = wordmarkEl.offsetWidth;
+        const br = mobile ? 14 : 24;
+        const r = mobile ? 14 : 22;
+        if (w > tabW + r && h > topY + r) {
+          const d = [
+            `M ${Math.max(0, tabW - br)} ${h}`,
+            `Q ${tabW} ${h} ${tabW} ${h - br}`,
+            `L ${tabW} ${topY + r}`,
+            `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
+            `L ${w} ${topY}`,
+            `L ${w} ${h}`,
+            'Z',
+          ].join(' ');
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="#0C1E29"/></svg>`;
+          headerEl.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+          headerEl.style.backgroundRepeat = 'no-repeat';
+          headerEl.style.backgroundSize = '100% 100%';
+        }
+      }
     };
 
     const ro = new ResizeObserver(updateFolderBgs);
@@ -306,6 +331,10 @@ export function StudioPage() {
       if (sec) ro.observe(sec);
       if (tab) ro.observe(tab);
     }
+    const headerEl = document.querySelector<HTMLElement>('.studio-header');
+    const wordmarkEl = headerEl?.querySelector<HTMLElement>('.wordmark');
+    if (headerEl) ro.observe(headerEl);
+    if (wordmarkEl) ro.observe(wordmarkEl);
 
     updateFolderBgs();
     window.addEventListener('resize', updateFolderBgs, { passive: true });
@@ -316,7 +345,7 @@ export function StudioPage() {
   }, [isWorkExpanded, openService]);
 
   return <>
-    <IridescenceBg color={[0.92, 0.94, 0.98]} speed={0.65} amplitude={0.1} mouseReact />
+    <IridescenceBg color={[1, 1, 1]} speed={0.65} amplitude={0.1} mouseReact={false} />
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="studio-header" ref={header}>
       <a className="wordmark notranslate" translate="no" href="#top" aria-label="Sufiyan Ahmed home">

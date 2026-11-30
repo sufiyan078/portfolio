@@ -42,8 +42,19 @@ const FRAGMENT_SHADER = /* glsl */ `
     }
     d += uTime * 0.5 * uSpeed;
     vec3 col = vec3(cos(uv * vec2(d, a)) * 0.6 + 0.4, cos(a + d) * 0.5 + 0.5);
-    col = cos(col * cos(vec3(d, a, 2.5)) * 0.5 + 0.5) * uColor;
-    gl_FragColor = vec4(col, 1.0);
+    vec3 wave = cos(col * cos(vec3(d, a, 2.5)) * 0.5 + 0.5);
+    vec3 t = smoothstep(0.54, 1.0, wave);
+
+    vec3 cream = vec3(0.95, 0.89, 0.82);
+    vec3 orange = vec3(0.92, 0.46, 0.16);
+    vec3 softBrown = vec3(0.56, 0.36, 0.24);
+    vec3 apricot = vec3(0.98, 0.74, 0.50);
+
+    vec3 palette = mix(cream, orange, t.r * 0.78);
+    palette = mix(palette, softBrown, t.b * 0.65);
+    palette = mix(palette, apricot, t.g * 0.45);
+
+    gl_FragColor = vec4(palette * uColor, 1.0);
   }
 `;
 
@@ -51,7 +62,7 @@ export function IridescenceBg({
   color = [1, 1, 1],
   speed = 0.7,
   amplitude = 0.1,
-  mouseReact = true,
+  mouseReact = false,
 }: IridescenceBgProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -116,18 +127,13 @@ export function IridescenceBg({
       window.addEventListener('mousemove', onMouseMove, { passive: true });
     }
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const startTime = performance.now();
     let rafId = 0;
 
     const renderLoop = () => {
-      material.uniforms.uTime.value = prefersReduced
-        ? 0
-        : (performance.now() - startTime) * 0.001;
+      material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
       renderer.render(scene, camera);
-      if (!prefersReduced) {
-        rafId = requestAnimationFrame(renderLoop);
-      }
+      rafId = requestAnimationFrame(renderLoop);
     };
     renderLoop();
 
