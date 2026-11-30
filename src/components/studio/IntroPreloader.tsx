@@ -11,7 +11,6 @@ const DOMAIN_WORDMARK = 'sufiyanahmed.com';
 export function IntroPreloader() {
   const [visible, setVisible] = useState(true);
   const [ready, setReady] = useState(false);
-  const [exitingLetters, setExitingLetters] = useState(false);
   const [exitingCurtain, setExitingCurtain] = useState(false);
   const [percent, setPercent] = useState(0);
   const markRef = useRef<HTMLDivElement>(null);
@@ -41,19 +40,15 @@ export function IntroPreloader() {
 
     let rafId = 0;
     let pauseTimer = 0;
-    let curtainTimer = 0;
     let removeTimer = 0;
     let disposed = false;
 
     const triggerExit = () => {
       if (disposed) return;
-      setExitingLetters(true);
-      curtainTimer = window.setTimeout(() => {
-        if (!disposed) setExitingCurtain(true);
-      }, 480);
+      setExitingCurtain(true);
       removeTimer = window.setTimeout(() => {
         if (!disposed) setVisible(false);
-      }, 1850);
+      }, 1370);
     };
 
     const start = () => {
@@ -126,7 +121,6 @@ export function IntroPreloader() {
       window.clearTimeout(fontFallback);
       cancelAnimationFrame(rafId);
       window.clearTimeout(pauseTimer);
-      window.clearTimeout(curtainTimer);
       window.clearTimeout(removeTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -249,9 +243,8 @@ export function IntroPreloader() {
     skippedRef.current = true;
     setPercent(100);
     if (markRef.current) markRef.current.style.setProperty('--empty', '-15%');
-    setExitingLetters(true);
-    window.setTimeout(() => setExitingCurtain(true), 200);
-    window.setTimeout(() => setVisible(false), 1000);
+    setExitingCurtain(true);
+    window.setTimeout(() => setVisible(false), 1370);
   };
 
   const renderChars = (list: string[], prefix: string) => {
@@ -259,13 +252,12 @@ export function IntroPreloader() {
     return list.map((char, idx) => {
       const dist = Math.abs(idx - center);
       const enterDelay = `${(dist * 0.026).toFixed(3)}s`;
-      const exitDelay = `${(idx * 0.024).toFixed(3)}s`;
       return (
         <span
           key={`${prefix}-${idx}`}
           className="intro-loader-char"
           style={{
-            transitionDelay: exitingLetters ? exitDelay : enterDelay,
+            transitionDelay: enterDelay,
             ['--char-delay' as string]: `${(-idx * 0.28).toFixed(2)}s`,
           }}
         >
@@ -277,7 +269,7 @@ export function IntroPreloader() {
 
   return (
     <div
-      className={`intro-loader${ready ? ' is-ready' : ''}${isDomain ? ' is-domain' : ''}${exitingLetters ? ' is-exiting-letters' : ''}${exitingCurtain ? ' is-exiting-curtain' : ''}`}
+      className={`intro-loader${ready ? ' is-ready' : ''}${isDomain ? ' is-domain' : ''}${exitingCurtain ? ' is-exiting-curtain' : ''}`}
       role="status"
       aria-label="Loading portfolio"
       onClick={handleClickSkip}
