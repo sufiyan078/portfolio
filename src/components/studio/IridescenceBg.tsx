@@ -6,12 +6,15 @@ interface IridescenceBgProps {
   speed?: number;
   amplitude?: number;
   mouseReact?: boolean;
+  className?: string;
+  matchViewport?: boolean;
 }
 
 export const IRIDESCENCE_VERTEX_SHADER = /* glsl */ `
+  uniform vec2 uUvScale;
   varying vec2 vUv;
   void main() {
-    vUv = uv;
+    vUv = vec2(uv.x * uUvScale.x, 1.0 - (1.0 - uv.y) * uUvScale.y);
     gl_Position = vec4(position, 1.0);
   }
 `;
@@ -71,6 +74,8 @@ export function IridescenceBg({
   speed = 0.7,
   amplitude = 0.1,
   mouseReact = false,
+  className = 'studio-iridescence-bg',
+  matchViewport = false,
 }: IridescenceBgProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -108,6 +113,7 @@ export function IridescenceBg({
         uAmplitude: { value: amplitude },
         uSpeed: { value: speed },
         uRedBias: { value: 0.0 },
+        uUvScale: { value: new THREE.Vector2(1, 1) },
       },
       depthTest: false,
       depthWrite: false,
@@ -120,11 +126,21 @@ export function IridescenceBg({
       const w = Math.max(1, host.clientWidth);
       const h = Math.max(1, host.clientHeight);
       renderer.setSize(w, h);
-      material.uniforms.uResolution.value.set(w, h, w / h);
+      if (matchViewport) {
+        const vh = Math.max(h, window.innerHeight);
+        material.uniforms.uResolution.value.set(w, vh, w / vh);
+        material.uniforms.uUvScale.value.set(1, h / vh);
+      } else {
+        material.uniforms.uResolution.value.set(w, h, w / h);
+        material.uniforms.uUvScale.value.set(1, 1);
+      }
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
+    if (matchViewport) {
+      window.addEventListener('resize', resize, { passive: true });
+    }
 
     const onMouseMove = (e: MouseEvent) => {
       if (!mouseReact) return;
@@ -149,6 +165,9 @@ export function IridescenceBg({
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      if (matchViewport) {
+        window.removeEventListener('resize', resize);
+      }
       if (mouseReact) {
         window.removeEventListener('mousemove', onMouseMove);
       }
@@ -161,5 +180,5 @@ export function IridescenceBg({
     };
   }, [color, speed, amplitude, mouseReact]);
 
-  return <div ref={hostRef} className="studio-iridescence-bg" aria-hidden="true" />;
+  return <div ref={hostRef} className={className} aria-hidden="true" />;
 }

@@ -154,6 +154,7 @@ export function IntroPreloader() {
         uAmplitude: { value: 0.1 },
         uSpeed: { value: 0.65 },
         uRedBias: { value: 0.48 },
+        uUvScale: { value: new THREE.Vector2(1, 1) },
       },
       depthTest: false,
       depthWrite: false,

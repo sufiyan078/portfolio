@@ -195,12 +195,18 @@ export function StudioPage() {
     const phone = matchMedia('(max-width: 640px)');
     const laptop = matchMedia('(min-width: 1101px)');
     const update = () => {
-      element.classList.toggle('phone-glass-scrolled', phone.matches && scrollY > 16);
-      element.classList.toggle('laptop-glass-scrolled', laptop.matches && scrollY > 16);
+      const scrolled = scrollY > 16;
+      element.classList.toggle('phone-glass-scrolled', phone.matches && scrolled);
+      element.classList.toggle('laptop-glass-scrolled', laptop.matches && scrolled);
+      const hadRect = element.classList.contains('is-header-scrolled');
+      if (hadRect !== scrolled) {
+        element.classList.toggle('is-header-scrolled', scrolled);
+        window.dispatchEvent(new CustomEvent('studio-header-scroll-shape'));
+      }
     };
     const sync = () => {
       window.removeEventListener('scroll', update);
-      if (phone.matches || laptop.matches) window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('scroll', update, { passive: true });
       update();
     };
     sync();
@@ -210,7 +216,7 @@ export function StudioPage() {
       window.removeEventListener('scroll', update);
       phone.removeEventListener('change', sync);
       laptop.removeEventListener('change', sync);
-      element.classList.remove('phone-glass-scrolled', 'laptop-glass-scrolled');
+      element.classList.remove('phone-glass-scrolled', 'laptop-glass-scrolled', 'is-header-scrolled');
     };
   }, []);
   const play = () => { if(soundOn && !matchMedia('(prefers-reduced-motion: reduce)').matches) audio.current?.playSound('CARD_CLICK'); };
@@ -306,35 +312,42 @@ export function StudioPage() {
         const h = headerEl.offsetHeight;
         const tabW = wordmarkEl.offsetWidth;
         const tabH = wordmarkEl.offsetHeight;
-        const br = mobile ? 14 : 24;
-        const r = mobile ? 14 : 22;
-        if (w > tabW + r && h > topY + r && tabH > topY + r) {
+        const isRect = headerEl.classList.contains('is-header-scrolled');
+        const hTopY = isRect ? 0 : topY;
+        const br = isRect ? 0 : mobile ? 14 : 24;
+        const r = isRect ? 0 : mobile ? 14 : 22;
+        if (w > tabW + r && h > hTopY + r && tabH > hTopY + r) {
           const isTwoRow = tabH < h - 2;
-          const d = isTwoRow
-            ? [
-                `M 0 ${tabH}`,
-                `L ${Math.max(0, tabW - br)} ${tabH}`,
-                `Q ${tabW} ${tabH} ${tabW} ${tabH - br}`,
-                `L ${tabW} ${topY + r}`,
-                `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
-                `L ${w} ${topY}`,
-                `L ${w} ${h}`,
-                `L 0 ${h}`,
-                'Z',
-              ].join(' ')
-            : [
-                `M ${Math.max(0, tabW - br)} ${h}`,
-                `Q ${tabW} ${h} ${tabW} ${h - br}`,
-                `L ${tabW} ${topY + r}`,
-                `Q ${tabW} ${topY} ${tabW + r} ${topY}`,
-                `L ${w} ${topY}`,
-                `L ${w} ${h}`,
-                'Z',
-              ].join(' ');
+          const d = isRect
+            ? `M 0 0 L ${w} 0 L ${w} ${h} L 0 ${h} Z`
+            : isTwoRow
+              ? [
+                  `M 0 ${tabH}`,
+                  `L ${Math.max(0, tabW - br)} ${tabH}`,
+                  `Q ${tabW} ${tabH} ${tabW} ${tabH - br}`,
+                  `L ${tabW} ${hTopY + r}`,
+                  `Q ${tabW} ${hTopY} ${tabW + r} ${hTopY}`,
+                  `L ${w} ${hTopY}`,
+                  `L ${w} ${h}`,
+                  `L 0 ${h}`,
+                  'Z',
+                ].join(' ')
+              : [
+                  `M ${Math.max(0, tabW - br)} ${h}`,
+                  `Q ${tabW} ${h} ${tabW} ${h - br}`,
+                  `L ${tabW} ${hTopY + r}`,
+                  `Q ${tabW} ${hTopY} ${tabW + r} ${hTopY}`,
+                  `L ${w} ${hTopY}`,
+                  `L ${w} ${h}`,
+                  'Z',
+                ].join(' ');
           const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="#0C1E29"/></svg>`;
-          headerEl.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-          headerEl.style.backgroundRepeat = 'no-repeat';
-          headerEl.style.backgroundSize = '100% 100%';
+          const cutoutEl = headerEl.querySelector<HTMLElement>('.studio-header-cutout');
+          if (cutoutEl) {
+            cutoutEl.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+            cutoutEl.style.backgroundRepeat = 'no-repeat';
+            cutoutEl.style.backgroundSize = '100% 100%';
+          }
         }
       }
     };
@@ -353,9 +366,11 @@ export function StudioPage() {
 
     updateFolderBgs();
     window.addEventListener('resize', updateFolderBgs, { passive: true });
+    window.addEventListener('studio-header-scroll-shape', updateFolderBgs);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', updateFolderBgs);
+      window.removeEventListener('studio-header-scroll-shape', updateFolderBgs);
     };
   }, [isWorkExpanded, openService]);
 
@@ -363,6 +378,15 @@ export function StudioPage() {
     <IridescenceBg color={[1, 1, 1]} speed={0.65} amplitude={0.1} mouseReact={false} />
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="studio-header" ref={header}>
+      <IridescenceBg
+        className="studio-header-iridescence"
+        color={[1, 1, 1]}
+        speed={0.65}
+        amplitude={0.1}
+        mouseReact={false}
+        matchViewport
+      />
+      <div className="studio-header-cutout" aria-hidden="true" />
       <a className="wordmark notranslate" translate="no" href="#top" aria-label="Sufiyan Ahmed home">
         <span className="identity-mark" aria-hidden="true">s/a.</span>
         <span className="identity-name">Sufiyan Ahmed<small>INDEPENDENT ENGINEER</small></span>
