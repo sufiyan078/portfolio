@@ -55,7 +55,7 @@
 .story-split--rise .story-split-unit { transform: translateY(110%) rotate(4deg); }
 .story-split--blur .story-split-unit { opacity: 0; filter: blur(10px); transform: translateY(.35em); }
 .story-split.is-in .story-split-unit { transform: none; opacity: 1; filter: none; }
-.story-split .is-accent { font-family: var(--font-editorial); font-style: italic; color: var(--accent); }
+.story-split .is-accent { font-family: var(--font-editorial); font-style: normal; color: var(--accent); }
 
 /* ---------- Scroll-scrubbed reading ---------- */
 .story-scrub-word {

@@ -86,6 +86,11 @@
 }
 
 /* Case study UI/UX & project visual micro-animations */
+.case-study em,
+.case-study i {
+  font-style: normal;
+}
+
 .case-study .case-nav {
   position: sticky;
   backdrop-filter: blur(12px);
