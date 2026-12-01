@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
+import { getPageSmoothScroll } from '../components/studio/smoothScroll';
 
 const layers: HTMLElement[] = [];
 let restorePage: (() => void) | undefined;
@@ -14,10 +15,13 @@ export function useModalLayer(active: boolean, ref: RefObject<HTMLDivElement | n
       const bodyOverflow = document.body.style.overflow;
       const htmlOverflow = document.documentElement.style.overflow;
       const rootInert = root?.inert ?? false;
+      // Freeze the page's smooth scroll while a dialog owns the wheel.
+      getPageSmoothScroll()?.stop();
       restorePage = () => {
         document.body.style.overflow = bodyOverflow;
         document.documentElement.style.overflow = htmlOverflow;
         if (root) root.inert = rootInert;
+        getPageSmoothScroll()?.start();
       };
     }
     const parent = layers.at(-1);

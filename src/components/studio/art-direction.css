@@ -8967,3 +8967,10 @@ body,
 .studio-header.is-header-scrolled .identity-name {
   color: #F2EFE7;
 }
+
+/* Lenis drives smooth (inertial) scrolling on the page and inside case studies;
+   native CSS smooth scrolling would fight it frame by frame. */
+html.lenis.lenis-smooth,
+.case-study.lenis-smooth {
+  scroll-behavior: auto !important;
+}

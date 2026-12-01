@@ -8,6 +8,7 @@ import { MonthlyProductTour } from './MonthlyInterface';
 import { QuarterlyProductTour } from './QuarterlyInterface';
 import { projectPresentation, type ProjectId } from './projectPresentation';
 import { TechIconsRow } from './TechIconsRow';
+import { createScrollerSmoothScroll } from './smoothScroll';
 import {
   ChapterOpener, Reveal, ScrubText, SplitText, StoryRootProvider, StoryStat, StoryTimeline,
   useActiveChapter, useScrollProgress, useSpotlight,
@@ -60,8 +61,14 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
   const modal = useRef<HTMLDivElement>(null);
   const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [openChallenge, setOpenChallenge] = useState<string | null>(null);
-  const [readProgress, setReadProgress] = useState(0);
+  const progressBar = useRef<HTMLSpanElement>(null);
   useModalLayer(true, modal);
+  // The dialog scrolls on its own, so it gets its own inertial smooth scroll.
+  useEffect(() => {
+    if (!rootEl) return;
+    const lenis = createScrollerSmoothScroll(rootEl);
+    return () => lenis.destroy();
+  }, [rootEl]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if(event.key==='Escape') onClose(); };
     window.addEventListener('keydown',key);
@@ -70,13 +77,19 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
   useEffect(() => {
     const el = modal.current;
     if (!el) return;
-    const onScroll = () => {
+    // Write the bar's transform directly: a React state update here re-rendered
+    // the entire case study on every scroll event.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       const max = Math.max(1, el.scrollHeight - el.clientHeight);
-      setReadProgress(Math.min(1, Math.max(0, el.scrollTop / max)));
+      const p = Math.min(1, Math.max(0, el.scrollTop / max));
+      if (progressBar.current) progressBar.current.style.transform = `scaleX(${p})`;
     };
-    onScroll();
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
     el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
   }, [id]);
 
   const chapters: Chapter[] = [
@@ -91,14 +104,14 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
   return createPortal(<div
     className={`case-study theme-${presentation.theme}`}
     ref={node => { modal.current = node; setRootEl(node); }}
-    tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="case-title" data-story-scroll-root
+    tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="case-title" data-story-scroll-root data-lenis-prevent
   >
     <StoryRootProvider el={rootEl}>
       <header className="case-nav">
         <button onClick={onClose}>← Back to selected work</button>
         <ChapterIndicator chapters={chapters} />
         <button onClick={onContact} className="case-nav-discuss">Discuss a similar project <ArrowGlyph/></button>
-        <span className="case-read-progress" style={{ transform: `scaleX(${readProgress})` }} aria-hidden="true" />
+        <span className="case-read-progress" ref={progressBar} style={{ transform: 'scaleX(0)' }} aria-hidden="true" />
       </header>
 
       {/* Prologue: title, cast of technologies, hero visual and the four story beats */}
