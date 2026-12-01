@@ -8779,11 +8779,26 @@ body,
   height: 100% !important;
 }
 
+/* Once scrolled, the cutout becomes a full rectangle and fully covers this
+   layer, but both end at the same fractional bottom edge, so the iridescence
+   leaked through there as a flickering hairline. It's not visible anyway. */
+.studio-header.is-header-scrolled .studio-header-iridescence {
+  visibility: hidden;
+}
+
 .studio-header-cutout {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+}
+
+/* The header cutout and hero share #0C1E29 and meet at fractional pixel
+   offsets; anti-aliasing there leaks the background as a hairline. Extend the
+   hero's colour 1px upward under the seam. (!important: a mobile rule clears
+   the hero's box-shadow with !important.) */
+.studio-hero {
+  box-shadow: 0 -1px 0 #0C1E29 !important;
 }
 
 .studio-header .wordmark,
