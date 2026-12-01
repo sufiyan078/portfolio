@@ -1,5 +1,5 @@
 import { ArrowGlyph } from './ArrowGlyph';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { PROJECTS } from '../../data/projects';
 import { useModalLayer } from '../../hooks/useModalLayer';
@@ -8,7 +8,12 @@ import { MonthlyProductTour } from './MonthlyInterface';
 import { QuarterlyProductTour } from './QuarterlyInterface';
 import { projectPresentation, type ProjectId } from './projectPresentation';
 import { TechIconsRow } from './TechIconsRow';
+import {
+  ChapterOpener, Reveal, ScrubText, SplitText, StoryRootProvider, StoryStat, StoryTimeline,
+  useActiveChapter, useScrollProgress, useSpotlight,
+} from './storyMotion';
 import './case-study-adjustments.css';
+import './story-motion.css';
 
 const STORY_ARCS: Record<ProjectId, Array<{ chapter: string; title: string; summary: string }>> = {
   'mission-01': [
@@ -37,11 +42,23 @@ const STORY_ARCS: Record<ProjectId, Array<{ chapter: string; title: string; summ
   ],
 };
 
+type Chapter = { id: string; label: string };
+
+/** Splits "The work beneath the interface." style headings across two lines. */
+const twoLines = (text: string) => {
+  const words = text.split(' ');
+  if (words.length < 4) return [text];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+};
+
 export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; onClose: () => void; onContact: () => void }) {
   const project = PROJECTS.find(item => item.id === id)!;
   const presentation = projectPresentation[id];
   const storyArc = STORY_ARCS[id];
+  const hasTour = id === 'mission-01' || id === 'mission-03';
   const modal = useRef<HTMLDivElement>(null);
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [openChallenge, setOpenChallenge] = useState<string | null>(null);
   const [readProgress, setReadProgress] = useState(0);
   useModalLayer(true, modal);
@@ -61,57 +78,167 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
   }, [id]);
-  return createPortal(<div className={`case-study theme-${presentation.theme}`} ref={modal} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="case-title" data-story-scroll-root>
-    <header className="case-nav"><button onClick={onClose}>← Back to selected work</button><span>SUFIYAN AHMED / PROJECT STORY</span><button onClick={onContact} className="case-nav-discuss">Discuss a similar project <ArrowGlyph/></button><span className="case-read-progress" style={{ transform: `scaleX(${readProgress})` }} aria-hidden="true" /></header>
-    <div className="case-intro section-pad"><span className="eyebrow">{presentation.client} / {project.status === 'COMPLETED' ? 'COMPLETED' : 'IN DEVELOPMENT'}</span><h1 id="case-title">{presentation.title}</h1><p>{project.title}</p><TechIconsRow items={project.technologyLoadout} /></div>
-    <ProjectVisual id={id}/>
-    <section className="case-story-arc section-pad" aria-label="Story overview">
-      <div className="case-story-arc-grid">
-        {storyArc.map((beat, idx) => (
-          <article key={beat.chapter} className="case-story-card" style={{ '--story-idx': idx } as React.CSSProperties}>
-            <span className="eyebrow">{String(idx + 1).padStart(2, '0')} · {beat.chapter}</span>
-            <h3>{beat.title}</h3>
-            <p>{beat.summary}</p>
-          </article>
-        ))}
+
+  const chapters: Chapter[] = [
+    { id: 'prologue', label: 'Prologue' },
+    { id: 'friction', label: 'I · The friction' },
+    ...(hasTour ? [{ id: 'product', label: 'The product' }] : []),
+    { id: 'craft', label: 'II · The craft' },
+    { id: 'resolution', label: 'III · The resolution' },
+    { id: 'epilogue', label: 'Epilogue' },
+  ];
+
+  return createPortal(<div
+    className={`case-study theme-${presentation.theme}`}
+    ref={node => { modal.current = node; setRootEl(node); }}
+    tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="case-title" data-story-scroll-root
+  >
+    <StoryRootProvider el={rootEl}>
+      <header className="case-nav">
+        <button onClick={onClose}>← Back to selected work</button>
+        <ChapterIndicator chapters={chapters} />
+        <button onClick={onContact} className="case-nav-discuss">Discuss a similar project <ArrowGlyph/></button>
+        <span className="case-read-progress" style={{ transform: `scaleX(${readProgress})` }} aria-hidden="true" />
+      </header>
+
+      {/* Prologue: title, cast of technologies, hero visual and the four story beats */}
+      <div className="case-intro section-pad" data-chapter="prologue">
+        <Reveal as="span" variant="blur" className="eyebrow story-shiny">{presentation.client} / {project.status === 'COMPLETED' ? 'COMPLETED' : 'IN DEVELOPMENT'}</Reveal>
+        <SplitText as="h1" id="case-title" text={presentation.title} variant="rise" delay={150} />
+        <Reveal as="p" variant="blur" delay={450}>{project.title}</Reveal>
+        <Reveal className="story-icons"><TechIconsRow items={project.technologyLoadout} /></Reveal>
       </div>
-    </section>
-    <section className="case-context section-pad"><div><span className="eyebrow">CHAPTER I / THE FRICTION</span><h2>{presentation.principle}</h2></div><div><p className="case-lead">{project.businessProblem}</p><h3>Context</h3><p>{project.description}</p><h3>The approach</h3><p>{presentation.approach}</p></div></section>
-    {id === 'mission-01' && <MonthlyProductTour/>}
-    {id === 'mission-03' && <QuarterlyProductTour/>}
-    <section className="case-details section-pad"><div className="section-heading"><span className="eyebrow">CHAPTER II / THE CRAFT</span><h2>The work beneath<br/>the interface.</h2></div>{project.challenges.map((challenge,i)=>{
-      const isOpen = openChallenge === challenge.issue;
-      return (
-        <details
-          key={challenge.issue}
-          name="case-challenges"
-          open={isOpen}
-          onToggle={e => {
-            const isNowOpen = (e.currentTarget as HTMLDetailsElement).open;
-            if (isNowOpen) setOpenChallenge(challenge.issue);
-            else if (openChallenge === challenge.issue) setOpenChallenge(null);
-          }}
-        >
-          <summary
-            onClick={e => {
-              e.preventDefault();
-              setOpenChallenge(current => current === challenge.issue ? null : challenge.issue);
-            }}
-          >
-            <span>0{i+1}</span>{challenge.issue}<b aria-hidden="true">+</b>
-          </summary>
-          <div>
-            <h3>Investigation</h3>
-            <p>{challenge.investigation}</p>
-            <h3>Implementation</h3>
-            <p>{challenge.solution}</p>
-          </div>
-        </details>
-      );
-    })}</section>
-    <section className="case-results section-pad"><span className="eyebrow">CHAPTER III / THE RESOLUTION</span><h2>{project.preview.headline}</h2><div className="case-metrics">{project.metrics.map(metric=><div key={metric.caption}><strong>{metric.number}</strong><span>{metric.caption}</span></div>)}</div><ul>{project.outcome.map(outcome=><li key={outcome}>{outcome}</li>)}</ul><details><summary>Full functionality & lessons learned <span>+</span></summary><div className="case-features"><div><h3>Functionality</h3><ul>{project.features.map(feature=><li key={feature}>{feature}</li>)}</ul></div><div><h3>What this project taught me</h3>{project.lessonsLearned.map(lesson=><p key={lesson}>{lesson}</p>)}</div></div></details>{project.liveUrl&&<a className="button case-live-button" href={project.liveUrl} target="_blank" rel="noreferrer">View live project <span><ArrowGlyph/></span></a>}{project.githubUrl&&<a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">View source <ArrowGlyph/></a>}</section>
-    <footer className="case-footer section-pad"><span className="eyebrow">FROM THIS SYSTEM TO YOURS</span><h2>Working through<br/>a similar problem?</h2><button className="button case-footer-start-btn" onClick={onContact}>Start a conversation <span><ArrowGlyph/></span></button><button className="text-link" onClick={onClose}>Return to selected work</button></footer>
+      <HeroVisual id={id} />
+      <section className="case-story-arc section-pad" aria-label="Story overview">
+        <StoryTimeline beats={storyArc} />
+      </section>
+
+      {/* Chapter I: the problem, read word by word */}
+      <ChapterOpener numeral="I" label="Chapter one" title="The friction" />
+      <section className="case-context section-pad" data-chapter="friction">
+        <div>
+          <Reveal as="span" variant="left" className="eyebrow">CHAPTER I / THE FRICTION</Reveal>
+          <SplitText as="h2" lines={twoLines(presentation.principle)} variant="blur" accentLast />
+        </div>
+        <div>
+          <ScrubText className="case-lead" text={project.businessProblem} />
+          <Reveal stagger>
+            <h3>Context</h3>
+            <p>{project.description}</p>
+            <h3>The approach</h3>
+            <p>{presentation.approach}</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {hasTour && (
+        <Reveal variant="up" data-chapter="product">
+          {id === 'mission-01' ? <MonthlyProductTour/> : <QuarterlyProductTour/>}
+        </Reveal>
+      )}
+
+      {/* Chapter II: the engineering problems, as spotlight cards */}
+      <ChapterOpener numeral="II" label="Chapter two" title="The craft" />
+      <section className="case-details section-pad" data-chapter="craft">
+        <div className="section-heading">
+          <Reveal as="span" variant="left" className="eyebrow">CHAPTER II / THE CRAFT</Reveal>
+          <SplitText as="h2" lines={['The work beneath', 'the interface.']} variant="rise" accentLast />
+        </div>
+        <Reveal stagger>
+          {project.challenges.map((challenge, i) => (
+            <ChallengeCard
+              key={challenge.issue}
+              index={i}
+              challenge={challenge}
+              open={openChallenge === challenge.issue}
+              onToggle={() => setOpenChallenge(current => current === challenge.issue ? null : challenge.issue)}
+            />
+          ))}
+        </Reveal>
+      </section>
+
+      {/* Chapter III: results that count up, outcomes that check off */}
+      <ChapterOpener numeral="III" label="Chapter three" title="The resolution" />
+      <section className="case-results section-pad" data-chapter="resolution">
+        <Reveal as="span" variant="left" className="eyebrow">CHAPTER III / THE RESOLUTION</Reveal>
+        <SplitText as="h2" text={project.preview.headline} variant="blur" />
+        <Reveal stagger className="case-metrics">
+          {project.metrics.map(metric => (
+            <div key={metric.caption}><strong><StoryStat value={metric.number} /></strong><span>{metric.caption}</span></div>
+          ))}
+        </Reveal>
+        <Reveal as="ul" stagger className="story-outcomes">
+          {project.outcome.map(outcome => (
+            <li key={outcome}>
+              <svg className="story-check" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.5l3 3 6-7"/></svg>
+              <span>{outcome}</span>
+            </li>
+          ))}
+        </Reveal>
+        <Reveal variant="up">
+          <details><summary>Full functionality & lessons learned <span>+</span></summary><div className="case-features"><div><h3>Functionality</h3><ul>{project.features.map(feature=><li key={feature}>{feature}</li>)}</ul></div><div><h3>What this project taught me</h3>{project.lessonsLearned.map(lesson=><p key={lesson}>{lesson}</p>)}</div></div></details>
+        </Reveal>
+        {project.liveUrl&&<a className="button case-live-button story-cta-shine" href={project.liveUrl} target="_blank" rel="noreferrer">View live project <span><ArrowGlyph/></span></a>}
+        {project.githubUrl&&<a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">View source <ArrowGlyph/></a>}
+      </section>
+
+      {/* Epilogue: a deep-colour curtain and the invitation */}
+      <Reveal as="footer" variant="clip" className="case-footer section-pad story-curtain" data-chapter="epilogue">
+        <span className="eyebrow">FROM THIS SYSTEM TO YOURS</span>
+        <SplitText as="h2" lines={['Working through', 'a similar problem?']} variant="rise" delay={250} />
+        <button className="button case-footer-start-btn story-cta-shine" onClick={onContact}>Start a conversation <span><ArrowGlyph/></span></button>
+        <button className="text-link" onClick={onClose}>Return to selected work</button>
+      </Reveal>
+    </StoryRootProvider>
   </div>, document.body);
 }
 
+/** Centre of the nav: the chapter you're reading, plus dots to jump between chapters. */
+function ChapterIndicator({ chapters }: { chapters: Chapter[] }) {
+  const active = useActiveChapter(chapters.map(c => c.id));
+  const current = chapters.find(c => c.id === active) ?? chapters[0];
+  const jump = (chapterId: string) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    document.querySelector(`[data-chapter="${chapterId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  return (
+    <span className="case-nav-chapter">
+      <span className="case-nav-chapter-label" key={current.id} aria-live="polite">{current.label}</span>
+      <span className="case-nav-dots">
+        {chapters.map(c => (
+          <a key={c.id} href={`#chapter-${c.id}`} onClick={jump(c.id)} className={c.id === current.id ? 'is-active' : ''} aria-label={`Jump to ${c.label}`} aria-current={c.id === current.id ? 'step' : undefined} />
+        ))}
+      </span>
+    </span>
+  );
+}
 
+/** Hero visual: clip-path reveal, then a gentle parallax while it scrolls away. */
+function HeroVisual({ id }: { id: ProjectId }) {
+  const ref = useScrollProgress<HTMLDivElement>(1.15, 0.2);
+  return (
+    <Reveal variant="clip" delay={300}>
+      <div ref={ref} className="story-visual"><ProjectVisual id={id} /></div>
+    </Reveal>
+  );
+}
+
+function ChallengeCard({ challenge, index, open, onToggle }: {
+  challenge: { issue: string; investigation: string; solution: string };
+  index: number; open: boolean; onToggle: () => void;
+}) {
+  const ref = useSpotlight<HTMLDetailsElement>();
+  return (
+    <details ref={ref} className="story-spot" name="case-challenges" open={open} style={{ '--card': index } as CSSProperties}>
+      <summary onClick={e => { e.preventDefault(); onToggle(); }}>
+        <span>0{index + 1}</span>{challenge.issue}<b aria-hidden="true">+</b>
+      </summary>
+      <div>
+        <h3>Investigation</h3>
+        <p>{challenge.investigation}</p>
+        <h3>Implementation</h3>
+        <p>{challenge.solution}</p>
+      </div>
+    </details>
+  );
+}
