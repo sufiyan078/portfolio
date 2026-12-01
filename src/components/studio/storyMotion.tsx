@@ -79,7 +79,12 @@ export function useInView<T extends HTMLElement>(options: { once?: boolean; thre
  * `start`/`end` are the fractions of viewport height where the element's top
  * edge begins and finishes the effect.
  */
-export function useScrollProgress<T extends HTMLElement>(start = 0.9, end = 0.3, onChange?: (p: number) => void) {
+export function useScrollProgress<T extends HTMLElement>(
+  start = 0.9, end = 0.3, onChange?: (p: number) => void,
+  /** Begin at the element's position on load when it's already on screen, so the
+      effect starts at 0 (and plays in full) on short and tall screens alike. */
+  { fromInitial = false }: { fromInitial?: boolean } = {},
+) {
   const ref = useRef<T>(null);
   const { el: root, subscribe } = useStoryRoot();
   const cb = useRef(onChange);
@@ -93,7 +98,12 @@ export function useScrollProgress<T extends HTMLElement>(start = 0.9, end = 0.3,
     const update = () => {
       const vh = root.clientHeight;
       const top = node.getBoundingClientRect().top - root.getBoundingClientRect().top;
-      const raw = (vh * start - top) / (vh * (start - end));
+      // Scroll positions where the effect starts and ends. With `fromInitial`, an
+      // element already on screen at the top of the page starts at scroll 0.
+      const docTop = top + root.scrollTop;
+      const startAt = fromInitial ? Math.max(0, docTop - vh * start) : docTop - vh * start;
+      const endAt = docTop - vh * end;
+      const raw = (root.scrollTop - startAt) / Math.max(1, endAt - startAt);
       const p = Math.min(1, Math.max(0, raw));
       if (Math.abs(p - last) < 0.002) return;
       last = p;
@@ -102,7 +112,7 @@ export function useScrollProgress<T extends HTMLElement>(start = 0.9, end = 0.3,
     };
     update();
     return subscribe(update);
-  }, [root, subscribe, start, end]);
+  }, [root, subscribe, start, end, fromInitial]);
 
   return ref;
 }

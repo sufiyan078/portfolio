@@ -2405,20 +2405,20 @@ body>.skiptranslate {
   font-size: clamp(47px, 7.8vw, 116px);
 }
 
-.case-study>.project-visual {
+.case-study .project-visual {
   max-width: none;
   margin: 0;
   height: 670px;
 }
 
-.case-study>.project-visual .audit-interface {
+.case-study .project-visual .audit-interface {
   left: 28%;
   translate: none;
   max-width: none;
 }
 
-.case-study>.project-visual .report-composition,
-.case-study>.project-visual .career-composition {
+.case-study .project-visual .report-composition,
+.case-study .project-visual .career-composition {
   max-width: none;
 }
 
@@ -3324,16 +3324,16 @@ body>.skiptranslate {
     font-size: 49px;
   }
 
-  .case-study>.project-visual {
+  .case-study .project-visual {
     height: 460px;
   }
 
-  .case-study>.project-visual .audit-interface {
+  .case-study .project-visual .audit-interface {
     left: 8%;
   }
 
-  .case-study>.project-visual .report-composition,
-  .case-study>.project-visual .career-composition {
+  .case-study .project-visual .report-composition,
+  .case-study .project-visual .career-composition {
     margin: 0;
   }
 }
@@ -3373,7 +3373,7 @@ body>.skiptranslate {
   }
 
   .work-feature .project-visual,
-  .case-study>.project-visual {
+  .case-study .project-visual {
     height: 420px;
   }
 
@@ -5601,7 +5601,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
     display: block;
   }
 
-  .case-study>.project-visual .audit-interface {
+  .case-study .project-visual .audit-interface {
     translate: 0 0;
   }
 }

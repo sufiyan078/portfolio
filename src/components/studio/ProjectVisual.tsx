@@ -1,10 +1,15 @@
+import { useState } from 'react';
+import { getTopoTextures, TOPO_VARIANT } from './topoTexture';
 import { ArrowGlyph } from './ArrowGlyph';
 import { MonthlyInterface } from './MonthlyInterface';
 import type { ProjectId } from './projectPresentation';
 
 /** Original interface studies based on documented features, not product screenshots. */
 export function ProjectVisual({ id }: { id: ProjectId }) {
+  // Same embossed contour texture as this project's Selected Work tab (background only).
+  const [topo] = useState(() => getTopoTextures([TOPO_VARIANT[id]])[0]);
   return <div className={`project-visual visual-${id}`} role="img" aria-label={id === 'mission-01' ? 'Data-free inventory aging dashboard preview with organization, supplier, division, item and provision perspectives' : id === 'mission-03' ? 'Illustrative quarterly audit workflow connecting validated stock-take records, review and PDF, PowerPoint and Excel reporting; no client values' : id === 'mission-02' ? 'Resume and job description connected to ATS analysis, optimization and a cover letter' : 'Mobile-first apparel store study: fit, fabric and trust with centimeter sizing and GSM fabric weights'}>
+    <div className="visual-topo" aria-hidden="true" style={{ backgroundImage: `url("${topo}")` }} />
     <div className="visual-grid" aria-hidden="true" />
     <div className="project-art-title" aria-hidden="true"><span>{id === 'mission-01' ? 'Monthly.' : id === 'mission-03' ? 'Quarterly.' : id === 'mission-02' ? 'CareerAI' : 'Apparel.'}</span><small>{id === 'mission-01' ? 'MONTHLY INVENTORY VISUALIZATION.' : id === 'mission-03' ? 'VALIDATE. RECONCILE. REVIEW.' : id === 'mission-02' ? 'YOUR NEXT MOVE, REIMAGINED.' : 'FIT. FABRIC. TRUST.'}</small></div>
     <div className="project-art-orbit" aria-hidden="true"/>

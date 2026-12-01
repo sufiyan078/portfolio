@@ -193,8 +193,7 @@ export const PROJECTS: Project[] = [
           "value": "Excel / PDF / PPT"
         }
       ]
-    },
-    "liveUrl": "https://data-visualisation-9de39.web.app"
+    }
   },
   {
     id: "mission-02",
@@ -444,8 +443,7 @@ export const PROJECTS: Project[] = [
           "value": "PDF / PPTX / XLSX"
         }
       ]
-    },
-    "liveUrl": "https://inv-analytics-portal-58f8e.web.app"
+    }
   },
   {
     "id": "mission-04",

@@ -191,7 +191,6 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
         <Reveal variant="up">
           <details><summary>Full functionality & lessons learned <span>+</span></summary><div className="case-features"><div><h3>Functionality</h3><ul>{project.features.map(feature=><li key={feature}>{feature}</li>)}</ul></div><div><h3>What this project taught me</h3>{project.lessonsLearned.map(lesson=><p key={lesson}>{lesson}</p>)}</div></div></details>
         </Reveal>
-        {project.liveUrl&&<a className="button case-live-button story-cta-shine" href={project.liveUrl} target="_blank" rel="noreferrer">View live project <span><ArrowGlyph/></span></a>}
         {project.githubUrl&&<a className="text-link" href={project.githubUrl} target="_blank" rel="noreferrer">View source <ArrowGlyph/></a>}
       </section>
 
@@ -228,7 +227,9 @@ function ChapterIndicator({ chapters }: { chapters: Chapter[] }) {
 
 /** Hero visual: clip-path reveal, then a gentle parallax while it scrolls away. */
 function HeroVisual({ id }: { id: ProjectId }) {
-  const ref = useScrollProgress<HTMLDivElement>(1.15, 0.2);
+  // Zoom-out runs from the visual's position on load until it nears the top,
+  // so it plays in full on phones, tablets and desktops alike.
+  const ref = useScrollProgress<HTMLDivElement>(1, 0.15, undefined, { fromInitial: true });
   return (
     <Reveal variant="clip" delay={300}>
       <div ref={ref} className="story-visual"><ProjectVisual id={id} /></div>
