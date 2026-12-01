@@ -110,7 +110,7 @@ export default function CaseStudy({ id, onClose, onContact }: { id: ProjectId; o
       <header className="case-nav">
         <button onClick={onClose}>← Back to selected work</button>
         <ChapterIndicator chapters={chapters} />
-        <button onClick={onContact} className="case-nav-discuss">Discuss a similar project <ArrowGlyph/></button>
+        <button onClick={onContact} className="case-nav-discuss story-cta-shine">Discuss a similar project <span className="case-nav-arrow"><ArrowGlyph/></span></button>
         <span className="case-read-progress" ref={progressBar} style={{ transform: 'scaleX(0)' }} aria-hidden="true" />
       </header>
 

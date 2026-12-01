@@ -275,3 +275,55 @@
   .story-check path { stroke-dashoffset: 0 !important; transition: none !important; }
   .story-visual > .project-visual, .story-chapter-numeral, .story-chapter-rule, .story-chapter-label { transform: none !important; opacity: 1 !important; }
 }
+
+/* ---------- Epilogue CTA: readable cream pill on the deep curtain ---------- */
+.case-study .case-footer.story-curtain .case-footer-start-btn {
+  background: #FFFBD4; color: #0C1E29; border-color: #FFFBD4;
+  border-radius: 999px; padding-inline: 26px 22px; font-weight: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+}
+.case-study .case-footer.story-curtain .case-footer-start-btn:hover {
+  background: #FFFFFF; color: #0C1E29; border-color: #FFFFFF;
+}
+.case-study .case-footer.story-curtain .case-footer-start-btn::after {
+  background: linear-gradient(110deg, transparent 35%, rgba(139, 0, 74, .16) 50%, transparent 65%);
+}
+
+/* ---------- Nav CTA: "Discuss a similar project" as a solid pill ---------- */
+.case-study .case-nav .case-nav-discuss {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 6px 6px 6px 18px !important; min-height: 42px;
+  border: 0 !important; border-radius: 999px;
+  background: #0C1E29; color: #FFFBD4 !important;
+  font-weight: 600; letter-spacing: -.01em; white-space: nowrap; line-height: 1;
+  box-shadow: 0 6px 18px rgba(12, 30, 41, .18);
+  transition: background .35s var(--story-ease), color .25s, box-shadow .35s, transform .35s var(--story-ease);
+}
+.case-study .case-nav .case-nav-discuss:hover,
+.case-study .case-nav .case-nav-discuss:focus-visible {
+  background: #C87740; color: #FFFBD4 !important;
+  box-shadow: 0 10px 26px rgba(200, 119, 64, .4); transform: translateY(-1px);
+}
+/* Arrow sits in its own orange circle */
+.case-nav-arrow {
+  display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #C87740; color: #FFFBD4; font-size: 13px;
+  transition: background .3s, color .3s, transform .45s var(--story-ease);
+}
+.case-nav-arrow > * { display: inline-block; animation: storyArrowNudge 3.2s var(--story-ease) infinite; }
+.case-nav-discuss:hover .case-nav-arrow,
+.case-nav-discuss:focus-visible .case-nav-arrow { background: #FFFBD4; color: #C87740; transform: rotate(45deg); }
+.case-nav-discuss:hover .case-nav-arrow > * { animation: none; }
+@keyframes storyArrowNudge {
+  0%, 70%, 100% { transform: none; }
+  80% { transform: translate(2px, -2px); }
+  90% { transform: translate(-1px, 1px); }
+}
+@media (max-width: 640px) {
+  .case-study .case-nav .case-nav-discuss { padding: 4px 4px 4px 13px !important; gap: 8px; min-height: 36px; }
+  .case-nav-arrow { width: 26px; height: 26px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-nav-arrow > * { animation: none !important; }
+}
