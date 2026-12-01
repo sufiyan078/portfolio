@@ -1,0 +1,141 @@
+<!doctype html>
+<!--
+  Dev-only device preview. Open http://localhost:5173/device-preview.html while `npm run dev` runs.
+  Not included in production builds (Vite only builds index.html).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Device Preview</title>
+  <style>
+    :root {
+      --bg: #111214;
+      --panel: #1b1d21;
+      --line: #2c2f35;
+      --text: #e8e8ea;
+      --muted: #8b8f98;
+      --accent: #f0a050;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+      font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body { display: flex; flex-direction: column; }
+
+    .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .title { font-weight: 600; margin-right: auto; }
+    .group { display: flex; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 10px; padding: 3px; gap: 2px; }
+    .group button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 7px;
+      color: var(--muted); white-space: nowrap; }
+    .group button:hover { color: var(--text); }
+    .group button[aria-pressed="true"] { background: var(--accent); color: #111; font-weight: 600; }
+    .group button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .info { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 140px; text-align: right; }
+
+    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      padding: 24px; overflow: hidden; }
+    .device { position: relative; flex: none; transform-origin: center center; }
+    .device.phone, .device.tablet { border-radius: 44px; padding: 14px; background: #000;
+      box-shadow: 0 0 0 2px #3a3d44, 0 30px 80px rgba(0,0,0,.6); }
+    .device.tablet { border-radius: 30px; padding: 18px; }
+    .device.laptop, .device.desktop { padding: 10px 10px 0; border-radius: 14px 14px 0 0;
+      background: #000; box-shadow: 0 0 0 2px #3a3d44, 0 30px 80px rgba(0,0,0,.6); }
+    .screen { display: block; border: 0; background: #fff; }
+    .device.phone .screen { border-radius: 32px; }
+    .device.tablet .screen { border-radius: 14px; }
+    .device.laptop .screen, .device.desktop .screen { border-radius: 4px 4px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span class="title">Device preview</span>
+    <div class="group" role="group" aria-label="Device">
+      <button data-device="phone" data-w="390" data-h="844">📱 Mobile</button>
+      <button data-device="tablet" data-w="820" data-h="1180">Tablet</button>
+      <button data-device="laptop" data-w="1366" data-h="768">💻 Laptop</button>
+      <button data-device="desktop" data-w="1920" data-h="1080">Desktop</button>
+    </div>
+    <div class="group" role="group" aria-label="Orientation">
+      <button id="rotate" aria-pressed="false" title="Rotate">⟳ Rotate</button>
+      <button id="reload" title="Reload page">↻ Reload</button>
+    </div>
+    <span class="info" id="info"></span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <iframe class="screen" id="screen" src="/" title="Portfolio preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('[data-device]');
+    const device = document.getElementById('device');
+    const screen = document.getElementById('screen');
+    const stage = document.getElementById('stage');
+    const info = document.getElementById('info');
+    const rotateBtn = document.getElementById('rotate');
+
+    let current = buttons[0];
+    let rotated = false;
+
+    function read(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
+    function write(key, val) { try { localStorage.setItem(key, val); } catch {} }
+
+    function layout() {
+      let w = +current.dataset.w, h = +current.dataset.h;
+      if (rotated) [w, h] = [h, w];
+      screen.style.width = w + 'px';
+      screen.style.height = h + 'px';
+
+      // Scale the whole device down so it fits the stage; never scale up.
+      device.style.transform = 'none';
+      const box = device.getBoundingClientRect();
+      const s = Math.min(1, (stage.clientWidth - 48) / box.width, (stage.clientHeight - 48) / box.height);
+      device.style.transform = `scale(${s})`;
+      info.textContent = `${w} × ${h}px · ${Math.round(s * 100)}%`;
+    }
+
+    // Phones and tablets use overlay scrollbars, so hide the desktop scrollbar there.
+    function syncScrollbar() {
+      try {
+        const doc = screen.contentDocument;
+        let tag = doc.getElementById('dp-hide-scrollbar');
+        const touch = ['phone', 'tablet'].includes(current.dataset.device);
+        if (touch && !tag) {
+          tag = doc.createElement('style');
+          tag.id = 'dp-hide-scrollbar';
+          tag.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+          doc.head.appendChild(tag);
+        } else if (!touch && tag) {
+          tag.remove();
+        }
+      } catch {}
+    }
+    screen.addEventListener('load', syncScrollbar);
+
+    function select(btn) {
+      current = btn;
+      buttons.forEach(b => b.setAttribute('aria-pressed', b === btn));
+      device.className = 'device ' + btn.dataset.device;
+      syncScrollbar();
+      write('dp-device', btn.dataset.device);
+      layout();
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => select(b)));
+    rotateBtn.addEventListener('click', () => {
+      rotated = !rotated;
+      rotateBtn.setAttribute('aria-pressed', rotated);
+      layout();
+    });
+    document.getElementById('reload').addEventListener('click', () => screen.contentWindow.location.reload());
+    addEventListener('resize', layout);
+
+    const saved = [...buttons].find(b => b.dataset.device === read('dp-device', 'phone'));
+    select(saved || buttons[0]);
+  </script>
+</body>
+</html>

@@ -8691,6 +8691,9 @@ body,
 .studio-footer {
   position: relative;
   z-index: 1;
+  /* Contact and footer meet at fractional pixel offsets; anti-aliasing at that
+     edge leaks the page background through as a hairline. Paint over the seam. */
+  box-shadow: 0 -2px 0 #48252F;
 }
 
 .work-marker-tab,
