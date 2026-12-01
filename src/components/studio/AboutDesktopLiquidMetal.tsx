@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { ease, runWhileVisible } from './frameLoop';
 
 interface AboutDesktopLiquidMetalProps {
   cardsContainerRef: React.RefObject<HTMLDivElement | null>;
@@ -121,7 +122,7 @@ export function AboutDesktopLiquidMetal({
       antialias: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     host.appendChild(renderer.domElement);
 
     const cardEls = selector
@@ -181,27 +182,24 @@ export function AboutDesktopLiquidMetal({
 
     const hoverValues = cardEls.map(() => 0);
     let smoothVariantOffset = variantOffsetRef.current;
-    let rafId = 0;
-
-    const renderLoop = () => {
+    const renderLoop = (dt: number) => {
       const t = performance.now() * 0.001;
-      smoothVariantOffset += (variantOffsetRef.current - smoothVariantOffset) * 0.08;
+      smoothVariantOffset += (variantOffsetRef.current - smoothVariantOffset) * ease(0.08, dt);
       meshes.forEach((mesh, idx) => {
         const target = hoveredRef.current === idx ? 1 : 0;
-        hoverValues[idx] += (target - hoverValues[idx]) * 0.12;
+        hoverValues[idx] += (target - hoverValues[idx]) * ease(0.12, dt);
         const mat = mesh.material as THREE.ShaderMaterial;
         mat.uniforms.uTime.value = t;
         mat.uniforms.uVariant.value = idx + smoothVariantOffset;
         mat.uniforms.uHover.value = hoverValues[idx];
       });
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(renderLoop);
     };
 
-    rafId = requestAnimationFrame(renderLoop);
+    const stopLoop = runWhileVisible(host, renderLoop);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro.disconnect();
       geometry.dispose();
       meshes.forEach((m) => (m.material as THREE.Material).dispose());

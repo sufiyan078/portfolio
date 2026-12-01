@@ -126,6 +126,10 @@ export function CustomCursor() {
     const spring = { x: -200, y: -200 };
     let entered = false;
     let animId: number;
+    // The colour check hit-tests the page (elementFromPoint + computed styles);
+    // run it at most once per frame instead of on every mouse/scroll event.
+    let colorDirty = false;
+    let lastFrame = 0;
 
     const SELECTOR = 'a, button, [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="checkbox"], [role="radio"], [role="switch"], summary, input, select, textarea, label, .hoverable';
 
@@ -162,7 +166,7 @@ export function CustomCursor() {
         mouse.y = e.clientY;
       }
 
-      updateColor(e.clientX, e.clientY);
+      colorDirty = true;
     };
 
     const onMouseEnter = (e: MouseEvent) => {
@@ -224,9 +228,17 @@ export function CustomCursor() {
     };
 
     // Smooth spring physics loop (0.14 lerp exactly matching mecha-xyz.webflow.io)
-    const animate = () => {
-      spring.x += (mouse.x - spring.x) * 0.14;
-      spring.y += (mouse.y - spring.y) * 0.14;
+    const animate = (now: number) => {
+      const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 1 / 60;
+      lastFrame = now;
+      // Same 0.14-per-frame feel at 60 Hz, but consistent on 120/144 Hz screens.
+      const k = 1 - Math.pow(1 - 0.14, dt * 60);
+      spring.x += (mouse.x - spring.x) * k;
+      spring.y += (mouse.y - spring.y) * k;
+      if (colorDirty && entered) {
+        colorDirty = false;
+        updateColor(mouse.x, mouse.y);
+      }
 
       const sx = spring.x;
       const sy = spring.y;
@@ -243,9 +255,7 @@ export function CustomCursor() {
     };
 
     const onScroll = () => {
-      if (entered) {
-        updateColor(mouse.x, mouse.y);
-      }
+      if (entered) colorDirty = true;
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });

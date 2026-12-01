@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { runWhileVisible } from './frameLoop';
 
 interface IridescenceBgProps {
   color?: [number, number, number];
@@ -91,7 +92,9 @@ export function IridescenceBg({
       antialias: false,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // A soft, blurry gradient looks identical at 1x; rendering it at 2x on a
+    // full-screen fixed layer was pure GPU cost every frame.
+    renderer.setPixelRatio(1);
     renderer.setSize(host.clientWidth, host.clientHeight);
     host.appendChild(renderer.domElement);
 
@@ -153,17 +156,28 @@ export function IridescenceBg({
     }
 
     const startTime = performance.now();
-    let rafId = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stopLoop = () => {};
 
-    const renderLoop = () => {
-      material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
+    if (reduced) {
+      // Still image: draw once, and again whenever the size changes.
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(renderLoop);
-    };
-    renderLoop();
+      ro.disconnect();
+      const redraw = new ResizeObserver(() => { resize(); renderer.render(scene, camera); });
+      redraw.observe(host);
+      stopLoop = () => redraw.disconnect();
+    } else {
+      stopLoop = runWhileVisible(host, () => {
+        material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
+        renderer.render(scene, camera);
+      }, {
+        // The header copy is fully covered once the header turns solid on scroll.
+        isPaused: () => !!host.closest('.is-header-scrolled'),
+      });
+    }
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro.disconnect();
       if (matchViewport) {
         window.removeEventListener('resize', resize);

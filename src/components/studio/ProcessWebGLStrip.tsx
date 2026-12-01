@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { ease, runWhileVisible } from './frameLoop';
 
 export interface ProcessStepItem {
   readonly num: string;
@@ -257,7 +258,7 @@ export function ProcessWebGLStrip({
       antialias: true,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -346,11 +347,9 @@ export function ProcessWebGLStrip({
 
     let smoothPos = scrollProgressRef.current * (steps.length - 1);
     let lastReported = -1;
-    let rafId = 0;
-
-    const renderLoop = () => {
+    const renderLoop = (dt: number) => {
       const targetPos = scrollProgressRef.current * (steps.length - 1);
-      smoothPos += (targetPos - smoothPos) * 0.14;
+      smoothPos += (targetPos - smoothPos) * ease(0.16, dt);
 
       const nearest = Math.max(0, Math.min(steps.length - 1, Math.round(smoothPos)));
       if (nearest !== lastReported) {
@@ -373,13 +372,12 @@ export function ProcessWebGLStrip({
       });
 
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(renderLoop);
     };
 
-    rafId = requestAnimationFrame(renderLoop);
+    const stopLoop = runWhileVisible(container, renderLoop);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro.disconnect();
       renderer.domElement.removeEventListener('click', onClick);
       geometry.dispose();
