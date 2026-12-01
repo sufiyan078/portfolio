@@ -93,10 +93,9 @@ const FOLDER_PROJECTS: FolderProject[] = [
 
 interface WorkFolderAccordionProps {
   onOpenCase: (id: ProjectId) => void;
-  onMinimize: () => void;
 }
 
-export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccordionProps) {
+export function WorkFolderAccordion({ onOpenCase }: WorkFolderAccordionProps) {
   const [activeId, setActiveId] = useState<ProjectId | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -384,12 +383,6 @@ export function WorkFolderAccordion({ onOpenCase, onMinimize }: WorkFolderAccord
             </div>
           );
         })}
-      </div>
-
-      <div className="work-collapse-bottom">
-        <button type="button" className="work-minimize-btn-large" onClick={onMinimize}>
-          Minimize selected work <span>▲</span>
-        </button>
       </div>
     </div>
   );

@@ -173,7 +173,6 @@ function FooterWordmark() {
 export function StudioPage() {
   const [activeCase,setActiveCase] = useState<ProjectId|null>(caseFromHash);
   const [openService, setOpenService] = useState<string | null>(null);
-  const [isWorkExpanded, setIsWorkExpanded] = useState(false);
   const [soundOn,setSoundOn] = useState(false);
   const audio = useRef<typeof import('../../utils/soundManager')['soundManager'] | null>(null);
   const returnScroll = useRef<number|null>(null);
@@ -381,7 +380,7 @@ export function StudioPage() {
       window.removeEventListener('resize', updateFolderBgs);
       window.removeEventListener('studio-header-scroll-shape', updateFolderBgs);
     };
-  }, [isWorkExpanded, openService]);
+  }, [openService]);
 
   return <>
     <IridescenceBg color={[1, 1, 1]} speed={0.65} amplitude={0.1} mouseReact={false} />
@@ -428,34 +427,13 @@ export function StudioPage() {
         </div>
 
         <div className="work-hero-prompt-wrap">
-          <button 
-            type="button"
-            className="work-reference-prompt"
-            onClick={() => {
-              if (isWorkExpanded) {
-                setIsWorkExpanded(false);
-                document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
-              } else {
-                setIsWorkExpanded(true);
-              }
-            }}
-            aria-expanded={isWorkExpanded}
-            aria-controls="work-projects-list"
-          >
-            <span>Need a website, app, AI tool or reports? <span className="work-prompt-orange">See all projects</span></span>
+          <a className="work-reference-prompt" href="#services">
+            <span>Need a website, app, AI tool or reports? <span className="work-prompt-orange">See all our services</span></span>
             <span className="prompt-arrow" aria-hidden="true"><ArrowGlyph /></span>
-          </button>
+          </a>
         </div>
 
-        <div style={{ display: isWorkExpanded ? 'block' : 'none' }}>
-          <WorkFolderAccordion
-            onOpenCase={openCase}
-            onMinimize={() => {
-              setIsWorkExpanded(false);
-              document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          />
-        </div>
+        <WorkFolderAccordion onOpenCase={openCase} />
 
         <div className="studio-manifesto" aria-label="Engineering approach">
           <div className="section-pill-wrap"><span className="section-pill">Philosophy</span></div>
