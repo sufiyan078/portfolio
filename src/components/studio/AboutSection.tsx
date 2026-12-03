@@ -5,6 +5,7 @@ import { ArrowGlyph } from './ArrowGlyph';
 import { TechIconsRow } from './TechIconsRow';
 import { AboutWhyWebGLStrip, type WhyMeCardItem } from './AboutWhyWebGLStrip';
 import { AboutDesktopLiquidMetal } from './AboutDesktopLiquidMetal';
+import { FluidPortraitReveal } from './FluidPortraitReveal';
 
 const WHY_ME_PILLARS: WhyMeCardItem[] = [
   {
@@ -161,6 +162,7 @@ export function AboutSection() {
             onPointerMove={handleArtPointerMove}
             onPointerLeave={handleArtPointerLeave}
           >
+            <FluidPortraitReveal containerRef={artRef} imageSrc="/sufiyan-portrait.jpg" />
             <span className="about-art-label">THE PERSON / THE PRACTICE</span>
 
             <span className="about-monogram notranslate" translate="no">
@@ -171,6 +173,10 @@ export function AboutSection() {
               A curious mind.
               <br />
               An engineering approach.
+            </span>
+
+            <span className="about-art-hint" aria-hidden="true">
+              {isMobile ? '• TAP OR DRAG TO REVEAL' : '• MOVE TO REVEAL'}
             </span>
 
             <i aria-hidden="true" />

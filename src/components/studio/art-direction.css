@@ -8954,6 +8954,49 @@ body,
   font-weight: 500;
 }
 
+/* WebGL Fluid Portrait Reveal on About Me (.about-art) card */
+.about-art {
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.about-fluid-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.about-art-hint {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  z-index: 5;
+  font-family: var(--font-label);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(12, 30, 41, 0.72);
+  background: rgba(255, 251, 212, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 5px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .about-art-hint {
+    right: 14px;
+    bottom: 14px;
+    font-size: 8.5px;
+    padding: 4px 9px;
+  }
+}
+
 .folder-story-stage {
   font-family: var(--font-label);
   font-size: 9.5px;
