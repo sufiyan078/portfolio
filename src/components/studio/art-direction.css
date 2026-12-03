@@ -7552,6 +7552,15 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   }
 }
 
+/* Tablet: keep left .about-statement sticky while right .about-copy scrolls */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .about-statement {
+    position: sticky;
+    top: 112px;
+    align-self: start;
+  }
+}
+
 .about-art {
   border-radius: 14px;
   margin-bottom: 16px;
@@ -8799,6 +8808,17 @@ body,
    the hero's box-shadow with !important.) */
 .studio-hero {
   box-shadow: 0 -1px 0 #0C1E29 !important;
+}
+
+@media (min-width: 641px) {
+  .studio-header:not(.is-header-scrolled) .studio-header-cutout {
+    bottom: -2px;
+  }
+
+  .studio-hero {
+    margin-top: -2px !important;
+    box-shadow: 0 -2px 0 #0C1E29 !important;
+  }
 }
 
 .studio-header .wordmark,
