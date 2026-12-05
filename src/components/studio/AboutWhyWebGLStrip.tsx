@@ -48,18 +48,20 @@ function wrapText(
 function createWhyCardOverlayTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   const w = 1024;
   const h = 620;
+  const scale = 2;
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = w * scale;
+  canvas.height = h * scale;
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(scale, scale);
 
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle dark obsidian scrim over the text zone so crisp white & gold typography stays razor-sharp
-  const textScrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.62);
-  textScrim.addColorStop(0, 'rgba(6, 9, 15, 0.74)');
-  textScrim.addColorStop(0.65, 'rgba(6, 9, 15, 0.46)');
-  textScrim.addColorStop(1, 'rgba(6, 9, 15, 0.12)');
+  // Dark obsidian scrim behind typography so white & gold text stays crisp over chrome highlights
+  const textScrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.68);
+  textScrim.addColorStop(0, 'rgba(6, 9, 15, 0.86)');
+  textScrim.addColorStop(0.65, 'rgba(6, 9, 15, 0.64)');
+  textScrim.addColorStop(1, 'rgba(6, 9, 15, 0.28)');
   ctx.fillStyle = textScrim;
   ctx.fillRect(0, 0, w, h);
 
@@ -86,14 +88,14 @@ function createWhyCardOverlayTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   ctx.textBaseline = 'alphabetic';
 
   // Top-right tag label
-  ctx.fillStyle = '#DCE6F2';
-  ctx.font = '700 19px "JetBrains Mono", "Courier New", monospace';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 21px "JetBrains Mono", "Courier New", monospace';
   ctx.textAlign = 'right';
   ctx.fillText(item.tag.toUpperCase(), w - 56, 84);
   ctx.textAlign = 'left';
 
   // Crisp shadow for razor-sharp readability over chrome highlights
-  ctx.shadowColor = 'rgba(3, 5, 10, 0.85)';
+  ctx.shadowColor = 'rgba(3, 5, 10, 0.9)';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 2;
@@ -103,27 +105,27 @@ function createWhyCardOverlayTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   ctx.font = '700 46px "Space Grotesk", system-ui, -apple-system, sans-serif';
   const afterTitleY = wrapText(ctx, item.title, 56, 204, w - 112, 56);
 
-  // Body description with clean breathing room below headline
-  ctx.fillStyle = '#E4ECF5';
-  ctx.font = '400 29px "Space Grotesk", system-ui, -apple-system, sans-serif';
-  wrapText(ctx, item.text, 56, afterTitleY + 38, w - 112, 44);
+  // Body description with stronger weight & full contrast for mobile legibility
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 32px "Space Grotesk", system-ui, -apple-system, sans-serif';
+  wrapText(ctx, item.text, 56, afterTitleY + 38, w - 112, 46);
 
   ctx.shadowOffsetY = 0;
 
   // Bottom divider & proof row
-  ctx.strokeStyle = 'rgba(220, 232, 246, 0.28)';
+  ctx.strokeStyle = 'rgba(220, 232, 246, 0.36)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(56, h - 98);
   ctx.lineTo(w - 56, h - 98);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(214, 226, 240, 0.72)';
-  ctx.font = '700 17px "JetBrains Mono", "Courier New", monospace';
+  ctx.fillStyle = '#E4ECF5';
+  ctx.font = '700 19px "JetBrains Mono", "Courier New", monospace';
   ctx.fillText('STACK & FOCUS', 56, h - 50);
 
   ctx.fillStyle = '#FAAE62';
-  ctx.font = '600 22px "Space Grotesk", system-ui, -apple-system, sans-serif';
+  ctx.font = '700 23px "Space Grotesk", system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(item.proof, w - 56, h - 48);
   ctx.textAlign = 'left';
@@ -132,6 +134,7 @@ function createWhyCardOverlayTexture(item: WhyMeCardItem): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }

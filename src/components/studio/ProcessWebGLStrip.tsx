@@ -46,18 +46,20 @@ function wrapText(
 function createCardTexture(step: ProcessStepItem): THREE.CanvasTexture {
   const w = 1024;
   const h = 620;
+  const scale = 2;
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = w * scale;
+  canvas.height = h * scale;
   const ctx = canvas.getContext('2d')!;
+  ctx.scale(scale, scale);
 
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle dark midnight-velvet scrim behind the typography so white text stays razor-sharp over silk folds
-  const scrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.65);
-  scrim.addColorStop(0, 'rgba(3, 7, 28, 0.56)');
-  scrim.addColorStop(0.65, 'rgba(3, 7, 28, 0.32)');
-  scrim.addColorStop(1, 'rgba(3, 7, 28, 0.08)');
+  // Dark midnight-velvet scrim behind the typography so white text stays crisp over silk folds
+  const scrim = ctx.createRadialGradient(w * 0.42, h * 0.5, 60, w * 0.48, h * 0.5, w * 0.68);
+  scrim.addColorStop(0, 'rgba(3, 7, 28, 0.72)');
+  scrim.addColorStop(0.65, 'rgba(3, 7, 28, 0.48)');
+  scrim.addColorStop(1, 'rgba(3, 7, 28, 0.18)');
   ctx.fillStyle = scrim;
   ctx.fillRect(0, 0, w, h);
 
@@ -88,34 +90,41 @@ function createCardTexture(step: ProcessStepItem): THREE.CanvasTexture {
   ctx.textBaseline = 'alphabetic';
 
   // Stage label
-  ctx.fillStyle = '#E5BDDF';
-  ctx.font = '600 22px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F2C9EA';
+  ctx.font = '700 23px "IBM Plex Mono", monospace';
   ctx.fillText(step.name.toUpperCase(), padX, 198);
+
+  ctx.shadowColor = 'rgba(3, 7, 28, 0.85)';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 2;
 
   // Headline
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '600 54px "Manrope", Arial, sans-serif';
+  ctx.font = '700 54px "Manrope", Arial, sans-serif';
   const afterTitleY = wrapText(ctx, step.title, padX, 270, w - padX * 2, 64);
 
   // Description
-  ctx.fillStyle = 'rgba(242, 239, 231, 0.9)';
-  ctx.font = '400 31px "Manrope", Arial, sans-serif';
-  wrapText(ctx, step.desc, padX, afterTitleY + 56, w - padX * 2, 44);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 33px "Manrope", Arial, sans-serif';
+  wrapText(ctx, step.desc, padX, afterTitleY + 54, w - padX * 2, 46);
+
+  ctx.shadowOffsetY = 0;
 
   // Bottom divider & outcome
-  ctx.strokeStyle = 'rgba(202, 232, 232, 0.24)';
+  ctx.strokeStyle = 'rgba(202, 232, 232, 0.32)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(padX, h - 88);
   ctx.lineTo(w - padX, h - 88);
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(202, 232, 232, 0.72)';
-  ctx.font = '500 19px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#CAE8E8';
+  ctx.font = '600 20px "IBM Plex Mono", monospace';
   ctx.fillText('OUTCOME', padX, h - 42);
 
   ctx.fillStyle = '#FFFBD4';
-  ctx.font = '600 25px "Manrope", Arial, sans-serif';
+  ctx.font = '700 26px "Manrope", Arial, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText(step.deliverable, w - padX, h - 41);
   ctx.textAlign = 'left';
@@ -124,6 +133,7 @@ function createCardTexture(step: ProcessStepItem): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }

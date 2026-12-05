@@ -8,9 +8,9 @@ export interface LiquidTextMorphProps {
 }
 
 const DEFAULT_STATEMENTS = [
-  'Complexity,<br/>meet <em>clarity.</em>',
-  'Ambition,<br/>meet <em>momentum.</em>',
-  'Ideas,<br/>meet <em>execution.</em>'
+  'Build it. Measure it.<br/><em>Grow it.</em>',
+  'Software, data, AI<br/><em>and growth.</em>',
+  'One engineer,<br/><em>idea to ROI.</em>'
 ];
 
 export const LiquidTextMorph: React.FC<LiquidTextMorphProps> = ({

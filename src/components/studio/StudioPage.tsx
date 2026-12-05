@@ -13,12 +13,12 @@ import { IridescenceBg } from './IridescenceBg';
 const CaseStudy = lazy(() => import('./CaseStudy'));
 const baseTitle = 'Sufiyan Ahmed — Independent Engineer · Web, Data & AI';
 const services = [
-  ['Web applications','Software built around how you work.','Internal tools, client portals and SaaS products with thoughtful interfaces, authentication and a dependable data layer.','React / Next.js / TypeScript'],
-  ['Data & analytics','Make your information useful.','Excel ingestion, interactive dashboards and reporting systems that turn scattered data into a clear operational picture.','SheetJS / Python / Tableau / Power BI'],
-  ['Automation','Give repetitive work a better system.','Connected workflows, API integrations and automated reporting that reduce the manual steps between input and output.','APIs / n8n / Google Apps Script'],
-  ['AI applications','Practical intelligence, built into the workflow.','Resume tools, assistants and structured LLM integrations with clear input boundaries and useful application outputs.','Gemini / Prompt workflows / Firebase'],
-  ['Technical systems','A solid foundation for what comes next.','Application architecture, database design and integrations that keep responsibilities clear as a product grows.','System design / SQL / REST & GraphQL'],
-  ['Performance marketing','Turn ad spend into measurable growth.','Paid acquisition campaigns, conversion tracking, landing page funnels and attribution reporting built to scale ROI.','Google Ads / Meta Ads / GA4 / Google Tag Manager'],
+  ['Web applications','Your workflow, meet custom software.','Internal tools, client portals and SaaS products with thoughtful interfaces, authentication and a dependable data layer.','React / Next.js / TypeScript'],
+  ['Data & analytics','Scattered data, meet clear insight.','Excel ingestion, interactive dashboards and reporting systems that turn scattered data into a clear operational picture.','SheetJS / Python / Tableau / Power BI'],
+  ['Automation','Repetitive work, meet automation.','Connected workflows, API integrations and automated reporting that reduce the manual steps between input and output.','APIs / n8n / Google Apps Script'],
+  ['AI applications','Your process, meet practical AI.','Resume tools, assistants and structured LLM integrations with clear input boundaries and useful application outputs.','Gemini / Prompt workflows / Firebase'],
+  ['Technical systems','Fragile setups, meet solid systems.','Application architecture, database design and integrations that keep responsibilities clear as a product grows.','System design / SQL / REST & GraphQL'],
+  ['Performance marketing','Ad spend, meet measurable growth.','Paid acquisition campaigns, conversion tracking, landing page funnels and attribution reporting built to scale ROI.','Google Ads / Meta Ads / GA4 / Google Tag Manager'],
 ];
 function caseFromHash(): ProjectId | null {
   return projectOrder.find(id => location.hash === `#case/${projectPresentation[id].slug}`) ?? null;
@@ -413,7 +413,7 @@ export function StudioPage() {
     </header>
     <main id="main" ref={main}>
       <section id="top" className="studio-hero">
-        <div className="hero-layout"><div className="hero-copy"><span className="hero-kicker">THOUGHTFULLY ENGINEERED.</span><h1><LiquidTextMorph statements={['Complexity,<br/>meet <em>clarity.</em>', 'Ambition,<br/>meet <em>momentum.</em>', 'Ideas,<br/>meet <em>execution.</em>']} /></h1><p className="hero-bio">I’m Sufiyan Ahmed, a full-stack engineer building web applications,<br className="hero-bio-break" /> data systems and AI tools that make business work better.</p><div className="hero-actions"><a className="button" href="#work">View selected work <span>↓</span></a></div></div></div>
+        <div className="hero-layout"><div className="hero-copy"><span className="hero-kicker">THOUGHTFULLY ENGINEERED.</span><h1><LiquidTextMorph statements={['Build it. Measure it.<br/><em>Grow it.</em>', 'Software, data, AI<br/><em>and growth.</em>', 'One engineer,<br/><em>idea to ROI.</em>']} /></h1><p className="hero-bio">I’m Sufiyan Ahmed, a full-stack engineer building web applications,<br className="hero-bio-break" /> data systems and AI tools that make business work better.</p><div className="hero-actions"><a className="button" href="#work">View selected work <span>↓</span></a></div></div></div>
       </section>
       <section id="work" className="selected-work section-pad">
         <div className="section-marker work-section-marker">

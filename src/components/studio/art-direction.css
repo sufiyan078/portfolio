@@ -442,7 +442,7 @@ body>.skiptranslate {
   font-family: 'Ancola', var(--font-body), sans-serif;
   font-weight: 400;
   font-size: clamp(52px, 6.8vw, 114px);
-  line-height: 1.02;
+  line-height: 1.08;
   letter-spacing: -0.02em;
   color: #F2EFE7;
   position: relative;
@@ -452,6 +452,8 @@ body>.skiptranslate {
 
 .hero-copy h1 em,
 .liquid-morph-stage em {
+  display: inline-block;
+  margin-top: 0.08em;
   font-family: 'Ancola', var(--font-body), sans-serif;
   font-style: italic;
   font-weight: 400;
@@ -6478,7 +6480,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   }
 
   .hero-copy h1 {
-    font-size: clamp(32px, 9.5vw, 42px) !important;
+    font-size: clamp(24px, 7.5vw, 42px) !important;
     line-height: 1.08 !important;
   }
 
