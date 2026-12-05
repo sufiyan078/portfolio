@@ -389,7 +389,7 @@ body>.skiptranslate {
 }
 
 .studio-hero {
-  background: #0C1E29;
+  background: #000000;
   color: #F2EFE7;
   min-height: 0;
   height: calc(100svh - 90px);
@@ -458,7 +458,7 @@ body>.skiptranslate {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
-  color: #FAAE62;
+  color: #FF5A36;
   font-size: 1em;
 }
 
@@ -5029,7 +5029,7 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   }
 
   .studio-hero {
-    background: #0C1E29 !important;
+    background: #000000 !important;
     background-image: none !important;
     border: none !important;
     box-shadow: none !important;
@@ -8805,12 +8805,12 @@ body,
   pointer-events: none;
 }
 
-/* The header cutout and hero share #0C1E29 and meet at fractional pixel
+/* The header cutout and hero share #000000 and meet at fractional pixel
    offsets; anti-aliasing there leaks the background as a hairline. Extend the
    hero's colour 1px upward under the seam. (!important: a mobile rule clears
    the hero's box-shadow with !important.) */
 .studio-hero {
-  box-shadow: 0 -1px 0 #0C1E29 !important;
+  box-shadow: 0 -1px 0 #000000 !important;
 }
 
 @media (min-width: 641px) {
@@ -8820,7 +8820,7 @@ body,
 
   .studio-hero {
     margin-top: -2px !important;
-    box-shadow: 0 -2px 0 #0C1E29 !important;
+    box-shadow: 0 -2px 0 #000000 !important;
   }
 }
 

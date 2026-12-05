@@ -349,7 +349,7 @@ export function StudioPage() {
                   `L ${w} ${h}`,
                   'Z',
                 ].join(' ');
-          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="#0C1E29"/></svg>`;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="#000000"/></svg>`;
           const cutoutEl = headerEl.querySelector<HTMLElement>('.studio-header-cutout');
           if (cutoutEl) {
             cutoutEl.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
