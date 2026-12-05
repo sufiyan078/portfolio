@@ -6711,7 +6711,8 @@ body>[class*="VIpgJd-ZVi9od-aZ2wEe"] {
   }
 
   .hero-copy > p.hero-bio {
-    max-width: 56ch !important;
+    max-width: min(86ch, 92%) !important;
+    text-wrap: balance;
     white-space: normal !important;
     margin: clamp(44px, 5.5vh, 64px) auto 0 !important;
     text-align: center !important;

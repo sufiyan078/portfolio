@@ -413,7 +413,7 @@ export function StudioPage() {
     </header>
     <main id="main" ref={main}>
       <section id="top" className="studio-hero">
-        <div className="hero-layout"><div className="hero-copy"><span className="hero-kicker">THOUGHTFULLY ENGINEERED.</span><h1><LiquidTextMorph statements={['Build it. Measure it.<br/><em>Grow it.</em>', 'Software, data, AI<br/><em>and growth.</em>', 'One engineer,<br/><em>idea to ROI.</em>']} /></h1><p className="hero-bio">I’m Sufiyan Ahmed, a full-stack engineer building web applications,<br className="hero-bio-break" /> data systems and AI tools that make business work better.</p><div className="hero-actions"><a className="button" href="#work">View selected work <span>↓</span></a></div></div></div>
+        <div className="hero-layout"><div className="hero-copy"><span className="hero-kicker">THOUGHTFULLY ENGINEERED.</span><h1><LiquidTextMorph statements={['Build it. Measure it.<br/><em>Grow it.</em>', 'Software, data, AI<br/><em>and growth.</em>', 'One engineer,<br/><em>idea to ROI.</em>']} /></h1><p className="hero-bio">I'm Sufiyan Ahmed. You bring the idea; I build the product, connect your data, add automation and AI, and drive the growth. One accountable partner from start to finish.</p><div className="hero-actions"><a className="button" href="#work">View selected work <span>↓</span></a></div></div></div>
       </section>
       <section id="work" className="selected-work section-pad">
         <div className="section-marker work-section-marker">
