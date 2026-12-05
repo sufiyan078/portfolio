@@ -23,7 +23,7 @@ export const PLAYER_PROFILE: PlayerProfile = {
   xpMax: 100000,
   status: "AVAILABLE FOR NEW PROJECTS",
   location: "EARTH",
-  bio: "I build full-stack web apps, AI tools, and data systems that help businesses run smoother. I focus on clean code, practical solutions, and intuitive user experiences.",
+  bio: "I build web apps, data systems, automation and AI tools, then connect them to measurable growth. Clean code, practical solutions, and results you can see.",
   missionStatement: "Turning complex business problems into reliable, easy-to-use software that saves time and scales naturally.",
   stats: [
     { label: "System Design", score: 97, max: 100 },

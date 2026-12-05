@@ -438,7 +438,7 @@ export function StudioPage() {
         <div className="studio-manifesto" aria-label="Engineering approach">
           <div className="section-pill-wrap"><span className="section-pill">Philosophy</span></div>
           <p>Make the complex<br/><span className="manifesto-outline">understandable.</span><br/>Make the useful <em>beautiful.</em></p>
-          <div className="manifesto-bottom"><span>Data → insight. Ideas → products.</span><p>I connect thoughtful interfaces with the engineering beneath them. So your software doesn’t just work. It makes work better.</p></div>
+          <div className="manifesto-bottom"><span>Ideas → products. Data → insight. Products → growth.</span><p>I connect thoughtful interfaces with the engineering beneath them. So your software doesn’t just work. It makes work better.</p></div>
         </div>
       </section>
       <section id="services" className="studio-services section-pad">

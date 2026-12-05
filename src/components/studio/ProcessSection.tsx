@@ -36,10 +36,18 @@ export const PROCESS_STEPS = [
   },
   {
     num: '05',
-    name: 'Deliver',
-    title: 'Make the handover part of the work.',
-    desc: 'Deploy the application, explain how it works and document what comes next.',
-    deliverable: 'Live Deploy & Handover Docs',
+    name: 'Launch',
+    title: 'Ship it properly.',
+    desc: 'Deploy, document and set up tracking from day one, so every result is measurable.',
+    deliverable: 'Live Deploy & Analytics Setup',
+    mark: '↗',
+  },
+  {
+    num: '06',
+    name: 'Grow',
+    title: 'Turn the product into results.',
+    desc: 'Read the data, run performance campaigns and improve what converts.',
+    deliverable: 'Growth Reports & Iterations',
     mark: '↗',
   },
 ] as const;

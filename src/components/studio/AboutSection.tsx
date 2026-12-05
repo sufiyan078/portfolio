@@ -38,10 +38,10 @@ const WHY_ME_PILLARS: WhyMeCardItem[] = [
   },
   {
     num: '05',
-    tag: 'Product Mindset',
-    title: 'Built for the people using it.',
-    text: 'Every screen is designed around real operational constraints so non-technical teams can move faster.',
-    proof: 'TypeScript · Accessible UI',
+    tag: 'Growth & Marketing',
+    title: 'Growth you can measure.',
+    text: "Analytics, conversion tracking and performance campaigns tied to the product, so you can see what's working.",
+    proof: 'GA4 · Ads · Attribution',
   },
   {
     num: '06',
@@ -185,11 +185,9 @@ export function AboutSection() {
           </div>
 
           <h2>
-            I like making
+            I build what works,
             <br />
-            complex things
-            <br />
-            <em>make sense.</em>
+            <em>and make it grow.</em>
           </h2>
         </div>
 
